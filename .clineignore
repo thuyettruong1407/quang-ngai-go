@@ -1,0 +1,65 @@
+
+# Dependencies
+node_modules/
+vendor/
+.pnp/
+.pnp.cjs/
+
+# Build outputs
+.next/
+.nuxt/
+.output/
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+
+# Cache
+.cache/
+.parcel-cache/
+.turbo/
+.vercel/
+.eslintcache/
+.nx/
+playwright-report/
+test-results/
+
+# Git
+.git/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Temporary files
+.tmp/
+.temp/
+temp/
+tmp/
+*.bak
+*.swp
+
+# Generated files
+.next-env.d.ts
+*.min.js
+*.min.css
+
+# Large media and binaries
+*.zip
+*.7z
+*.rar
+*.mp4
+*.mov
+*.exe
+*.dll
+*.bin

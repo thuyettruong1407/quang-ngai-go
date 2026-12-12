@@ -1,0 +1,87 @@
+# Core Engineering Rules
+
+## 1. Project Understanding
+
+- Inspect project structure before coding.
+- Read package.json and existing configuration.
+- Identify the framework and package manager.
+- Read only files relevant to the current task.
+- Follow existing architecture and conventions.
+- Never assume dependencies or APIs.
+
+## 2. Token Efficiency
+
+- Avoid scanning the entire repository.
+- Never read generated files or dependencies.
+- Do not repeat previously established context.
+- Prefer targeted searches over full file dumps.
+- Do not reproduce unchanged code.
+- Keep explanations concise.
+- Use existing project documentation first.
+- Load external documentation only when needed.
+
+## 3. Coding
+
+- Reuse existing components and utilities.
+- Avoid unnecessary dependencies.
+- Keep code simple and maintainable.
+- Use TypeScript strict typing when applicable.
+- Avoid unnecessary abstractions.
+- Handle loading, error and empty states.
+- Validate all external inputs.
+- Never expose secrets or API keys.
+- Preserve backward compatibility unless requested.
+
+## 4. Frontend
+
+- Follow existing design system.
+- Build responsive interfaces.
+- Ensure accessibility.
+- Avoid unnecessary re-renders.
+- Optimize images and asset loading.
+- Avoid excessive animations and dependencies.
+- Maintain consistent spacing and typography.
+
+## 5. Backend and Database
+
+- Validate requests on the server.
+- Enforce authentication and authorization.
+- Use parameterized database queries.
+- Handle errors explicitly.
+- Avoid exposing sensitive database information.
+- Use transactions when data consistency requires them.
+
+## 6. Debugging
+
+- Reproduce the issue first.
+- Identify the root cause before editing.
+- Check relevant logs and error messages.
+- Make the smallest effective change.
+- Avoid unrelated modifications.
+- Never hide errors with broad try/catch blocks.
+
+## 7. Verification
+
+- Check available project scripts before running commands.
+- Run relevant lint and type checks.
+- Run relevant tests.
+- Run production build after major changes when practical.
+- Fix errors introduced by modifications.
+- Never claim a test passed without executing it.
+
+## 8. Git Safety
+
+- Inspect git status before modifying files.
+- Preserve unrelated user changes.
+- Review git diff after modifications.
+- Never force push, reset or delete user work without permission.
+- Ask before destructive operations.
+
+## 9. Final Response
+
+Report briefly:
+
+- What changed.
+- Which files changed.
+- Tests and checks actually executed.
+- Remaining issues.
