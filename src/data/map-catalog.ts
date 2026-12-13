@@ -4,6 +4,13 @@ import type { PoiCategory, TravelRegion } from '../types/place'
 
 export const categoryLabels: Record<PoiCategory,string> = {'khu-du-lich':'Khu du lịch','di-tich':'Di tích','lang-cong-dong':'Làng du lịch cộng đồng','quan-an':'Quán ăn','ca-phe':'Cà phê','khu-vui-choi':'Khu vui chơi','dac-san':'Đặc sản','luu-tru':'Lưu trú'}
 type Pin = {id:string; name:string; area:string; tags:string[]; coordinates:[number,number]; category:PoiCategory; region:TravelRegion; kind:string; ticket:{label:string}; href?:string; mountainPass?:boolean}
+export type MapPin = Pin & {
+  coverUrl?: string | null
+  imageUrl?: string | null
+  rating?: number
+  googleRating?: number
+  webRatingAvg?: number
+}
 // Các cơ sở mẫu dùng mốc khu vực thay vì giả lập vị trí cửa hàng chính xác.
 export const mapCatalog: Pin[] = [
   ...destinations.map(d => ({...d,category:d.category!,region:d.region!,href:`/diem-den/${d.id}`})),

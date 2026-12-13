@@ -1,0 +1,14 @@
+.map-stage { position: relative; isolation: isolate; }
+.map-stage .leaflet-container { isolation: isolate; min-height: 270px; }
+.map-stage img.leaflet-tile { max-width: none !important; max-height: none !important; }
+.map-stage .leaflet-control-attribution { font-size: 10px; max-width: 100%; }
+.map-stage .leaflet-container { touch-action: pan-x pan-y; }
+.tile-status, .tile-status button { display: flex; align-items: center; justify-content: center; gap: 7px; }
+.tile-status { position: absolute; top: 30%; left: 50%; transform: translateX(-50%); width: max-content; max-width: 93%; border-radius: 16px; padding: 6px 12px; color: #144b3a; background: #fffffff2; box-shadow: var(--shadow-card); font-size: 12px; pointer-events: none; }
+.tile-status.error { top: 46%; flex-direction: column; pointer-events: auto; padding: 12px; }
+.tile-status button { cursor: pointer; padding: 10px; background: #096447; color: white; border-radius: 12px; }
+.tile-status.fallback { top: auto; bottom: 24px; }
+@media (prefers-reduced-motion: no-preference) {
+  .tile-status.loading svg { animation: map-spin .8s linear infinite; }
+  @keyframes map-spin { to { transform: rotate(360deg); } }
+}

@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 assert os.environ.get('FIRESTORE_EMULATOR_HOST') == '127.0.0.1:8080'
 root = Path(__file__).resolve().parents[1]
 base = 'http://127.0.0.1:4179'
-env = dict(os.environ,VITE_FIREBASE_PROJECT_ID='demo-quangngai',VITE_FIREBASE_API_KEY='demo-only',VITE_FIREBASE_AUTH_DOMAIN='demo-quangngai.firebaseapp.com',VITE_FIREBASE_APP_ID='demo-app',VITE_FIREBASE_STORAGE_BUCKET='demo-quangngai.appspot.com',VITE_FIREBASE_EMULATORS='true')
+env = dict(os.environ,VITE_FIREBASE_PROJECT_ID='demo-quangngai',VITE_FIREBASE_API_KEY='demo-only',VITE_FIREBASE_AUTH_DOMAIN='demo-quangngai.firebaseapp.com',VITE_FIREBASE_APP_ID='demo-app',VITE_FIREBASE_EMULATORS='true')
 server = subprocess.Popen(['node',str(root/'node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port','4179','--strictPort'],env=env,cwd=root)
 try:
     for i in range(100):

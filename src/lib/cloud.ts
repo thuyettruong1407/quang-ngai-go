@@ -6,8 +6,7 @@ import {
   where,
   type DocumentData,
 } from 'firebase/firestore'
-import { getDownloadURL, ref, uploadBytes } from 'firebase/storage'
-import { db, storage } from './firebase'
+import { db } from './firebase'
 import { compress } from '../features/journal/photos'
 
 const empty: never[] = []
@@ -42,17 +41,29 @@ export function useRows<
   }
 }
 export async function upload(file: File, folder: string, audio = false) {
-  if (!storage) throw Error('Chưa cấu hình Storage.')
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME?.trim()
+  const preset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET?.trim()
+  if (!cloudName || !preset) throw Error('Thiếu cấu hình Cloudinary. Hãy điền VITE_CLOUDINARY_CLOUD_NAME và VITE_CLOUDINARY_UPLOAD_PRESET.')
+  const form = new FormData()
   if (audio) {
     const allowed = ['audio/mpeg', 'audio/mp4', 'audio/ogg']
     if (!allowed.includes(file.type) || file.size > 24 * 1024 ** 2) throw Error('Định dạng hoặc dung lượng tệp không hợp lệ.')
-    const target = ref(storage, folder + '/' + crypto.randomUUID())
-    await uploadBytes(target, file)
-    return getDownloadURL(target)
+    form.append('file', file)
+  } else {
+    if (file.size > 5 * 1024 ** 2) throw Error('Ảnh vượt 5 MB. Hãy chọn ảnh nhỏ hơn.')
+    form.append('file', await compress(file), 'photo.jpg')
   }
-  const blob = await compress(file)
-  const packed = new File([blob], 'photo.jpg', { type: 'image/jpeg' })
-  const target = ref(storage, folder + '/' + crypto.randomUUID() + '.jpg')
-  await uploadBytes(target, packed)
-  return getDownloadURL(target)
+  form.append('upload_preset', preset)
+  form.append('folder', folder)
+  const endpoint = `https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/${audio ? 'video' : 'image'}/upload`
+  let response: Response
+  try {
+    response = await fetch(endpoint, { method: 'POST', body: form })
+  } catch {
+    throw Error('Không kết nối được với Cloudinary. Hãy kiểm tra mạng và thử lại.')
+  }
+  if (!response.ok) throw Error(`Cloudinary từ chối tải tệp (HTTP ${response.status}). Hãy kiểm tra cấu hình unsigned preset và thử lại.`)
+  const data = await response.json().catch(() => null)
+  if (typeof data?.secure_url !== 'string' || !data.secure_url.startsWith('https://')) throw Error('Cloudinary không trả về liên kết HTTPS hợp lệ. Hãy thử lại.')
+  return data.secure_url as string
 }

@@ -2,7 +2,7 @@
 
 Nền tảng khám phá điểm đến, ẩm thực và trải nghiệm Quảng Ngãi.
 
-**Firebase và dashboard:** xem [hướng dẫn cấu hình Auth, Firestore, Storage, emulator, admin đầu tiên và thanh toán QR](./FIREBASE.md). Các ghi chú “demo trên máy” dưới đây áp dụng cho chế độ không cấu hình Firebase.
+**Firebase và dashboard:** xem [hướng dẫn cấu hình Auth, Firestore, Cloudinary, emulator, admin đầu tiên và thanh toán QR](./FIREBASE.md). Các ghi chú “demo trên máy” dưới đây áp dụng cho chế độ không cấu hình Firebase.
 
 ## Chạy local
 

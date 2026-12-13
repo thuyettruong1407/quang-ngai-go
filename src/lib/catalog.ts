@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { point } from './coordinates'
 import { destinations } from '../data/destinations'
 import { eateries, type Eatery } from '../data/eateries'
 import { mapCatalog } from '../data/map-catalog'
@@ -64,13 +65,8 @@ function withPlaceAliases<T extends Record<string, unknown>>(row: T) {
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean)
-  const lat = Number(row.lat)
-  const lng = Number(row.lng)
-  const coords = Array.isArray(row.coordinates)
-    ? (row.coordinates as [number, number])
-    : Number.isFinite(lat) && Number.isFinite(lng)
-      ? ([lat, lng] as [number, number])
-      : undefined
+  const pair = row.coordinates
+  const coords = (Array.isArray(pair) ? point(pair[0], pair[1]) : undefined) ?? point(row.lat, row.lng)
   return {
     ...row,
     area,
@@ -94,19 +90,24 @@ export function usePins() {
       !db
         ? mapCatalog
         : [
-            ...p.map((d) => {
+            ...p.flatMap((d) => {
               const row = withPlaceAliases(d)
+              if (!row.coordinates) return []
               return {
                 ...row,
+                coordinates: row.coordinates,
+                tags: [...(Array.isArray(row.tags) ? row.tags : []), ...row.formerNames],
                 region: row.region!,
                 category: row.category!,
                 href: `/diem-den/${row.id}`,
               }
             }),
-            ...e.map((d) => {
+            ...e.flatMap((d) => {
               const row = withPlaceAliases(d)
+              if (!row.coordinates) return []
               return {
                 ...row,
+                coordinates: row.coordinates,
                 href: `/an-gi/${row.id}`,
                 ticket: { label: String(row.dish ?? '') },
                 kind: 'urban',
