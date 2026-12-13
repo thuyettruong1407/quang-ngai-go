@@ -33,7 +33,17 @@ service cloud.firestore {
   }
   match /users/{uid}/notebooks/{trip} {
    allow read: if admin() || (self(uid) && active());
-   allow create,update: if self(uid) && paid() && request.resource.data.keys().hasOnly(['days']) && request.resource.data.days is list && request.resource.data.days.size() > 0 && request.resource.data.days.size() <= 90;
+   function validNotebook() {
+    let d = request.resource.data;
+    return d.keys().hasOnly(['name','dayCount','tags','budget','source','updatedAt','days','costs'])
+      && d.name is string && d.name.size() > 0 && d.name.size() <= 160
+      && d.dayCount is int && d.dayCount == d.days.size() && d.tags is list
+      && d.budget in [1,2,3] && d.source in ['manual','template','gemini']
+      && d.updatedAt is string && d.costs is map;
+   }
+   allow create,update: if self(uid) && active() && request.resource.data.days is list
+     && request.resource.data.days.size() > 0 && request.resource.data.days.size() <= 90
+     && ((trip == 'current' && validNotebook()) || (trip != 'current' && paid() && request.resource.data.keys().hasOnly(['days'])));
    allow delete: if self(uid) && active();
   }
   match /premiumRequests/{id} {

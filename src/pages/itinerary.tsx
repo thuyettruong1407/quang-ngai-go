@@ -1,70 +1,311 @@
-import { usePlan } from '../lib/plan'
-import { TripNotebook } from '../features/itinerary/trip-notebook'
-import { SeasonGuide } from '../features/itinerary/season-guide'
-import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowUpRight, Route } from 'lucide-react'
-import { budgets, interests, itineraries as localTrips, type Interest, type Itinerary } from '../data/itineraries'
-import { usePlaces,usePartners,useTrips } from '../lib/catalog'
-import { itineraryText, stopName } from '../lib/itinerary-labels'
-
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { ArrowUpRight, BookOpen, Route, X } from 'lucide-react'
+import { budgets, interests, itineraries, type Interest } from '../data/itineraries'
+import { areas } from '../data/weather-areas'
+import { usePlaces, usePartners, useTrips } from '../lib/catalog'
+import { useSession } from '../lib/session'
 import { matchItineraries, parseTrip, type Preferences } from '../lib/match-itinerary'
+import { useForecast } from '../features/weather/use-forecast'
+import { SeasonGuide, ForecastPanel } from '../features/itinerary/season-guide'
+import { TripNotebook } from '../features/itinerary/trip-notebook'
+import { TripView } from '../features/itinerary/trip-view'
+import { blank, fromTemplate, validTemplate, type Notify, type Trip } from '../features/itinerary/model'
+import { useNotebook } from '../features/itinerary/use-notebook'
 import '../features/itinerary/trip.css'
 
 const levels = [1, 2, 3] as const
-const tags = Object.keys(interests) as Interest[]
-const money = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
-
-function TripForm({ initial, submit }: { initial: Preferences; submit: (value: Preferences) => void }) {
-  const [draft, setDraft] = useState(initial)
-  return <form className="trip-form" onSubmit={e => { e.preventDefault(); submit(draft) }}>
-    <fieldset><legend>Số ngày</legend><div className="trip-chips">{([...levels,5] as const).map(n => <label key={n} className={n === draft.days ? 'is-on' : ''}><input type="radio" name="days" checked={n === draft.days} onChange={() => setDraft({ ...draft, days: n })} /><span>{n} ngày</span></label>)}</div></fieldset>
-    <fieldset><legend>Sở thích <small>· có thể chọn nhiều</small></legend><div className="trip-chips">{tags.map(tag => <label key={tag} className={draft.tags.includes(tag) ? 'is-on' : ''}><input type="checkbox" checked={draft.tags.includes(tag)} onChange={e => setDraft({ ...draft, tags: e.target.checked ? [...draft.tags, tag] : draft.tags.filter(t => t !== tag) })} /><span>{interests[tag]}</span></label>)}</div></fieldset>
-    <fieldset><legend>Ngân sách mỗi người</legend><div className="trip-chips">{levels.map(n => <label key={n} className={n === draft.budget ? 'is-on' : ''}><input type="radio" name="budget" checked={n === draft.budget} onChange={() => setDraft({ ...draft, budget: n })} /><span>{budgets[n - 1]}</span></label>)}</div></fieldset>
-    <button type="submit" className="button button-primary"><Route size={16} /> Gợi ý lịch trình</button>
-  </form>
+const services = [
+  ['Tìm vé tàu', 'vé tàu Sa Kỳ Lý Sơn'],
+  ['Tìm homestay', 'homestay Quảng Ngãi'],
+  ['Thuê xe', 'thuê xe Quảng Ngãi'],
+  ['Xe lên Măng Đen', 'xe Quảng Ngãi đi Măng Đen'],
+  ['Tour địa phương', 'tour địa phương Quảng Ngãi'],
+]
+function scroll(id: string) {
+  requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }))
 }
 
-function DayTimeline({ trip }: { trip: Itinerary }) {
-  const {rows:destinations}=usePlaces(),{rows:eateries}=usePartners()
-  return <section className="trip-days" aria-label="Chi tiết từng ngày">{trip.days.map((day, i) => <section key={day.title} className="trip-day"><p className="eyebrow">NGÀY {String(i + 1).padStart(2, '0')}</p><h3>{itineraryText(day.title)}</h3><ol>{day.stops.map(stop => {
-    const rows = stop.route === 'diem-den' ? destinations : eateries
-    const item = rows.find(p => p.id === stop.id) ?? rows.find(p => 'slug' in p && p.slug === stop.id)
-    const label = stopName(stop.id, item?.name)
-    return <li key={`${stop.slot}-${stop.id}`}><small>{stop.slot}</small>{item ? <Link to={`/${stop.route}/${item.id}`}>{label} ↗</Link> : <strong>{label}</strong>}<p className="trip-stop-note">{itineraryText(stop.activity)}</p></li>
-  })}</ol></section>)}</section>
-}
-function CostSummary({ trip }: { trip: Itinerary }) {
-  return <section className="trip-receipt"><p className="eyebrow">CHI PHÍ DỰ KIẾN</p><h3>Cho một người</h3><dl>{Object.entries(trip.costs).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{money.format(value)}</dd></div>)}<div className="trip-total"><dt>Tổng dự kiến</dt><dd>{money.format(Object.values(trip.costs).reduce((a, b) => a + b, 0))}</dd></div></dl><small>Giá mẫu cho cả chuyến, chưa gồm mua sắm và chi phí phát sinh.</small></section>
-}
-function BookingLinks() {
-  return <section className="trip-book"><h3>Dịch vụ cho chuyến đi</h3><p>Tra cứu trên Google Maps; xác nhận giá và đặt trực tiếp với nhà cung cấp.</p>{[['Tìm vé tàu', 'vé tàu Sa Kỳ Lý Sơn'], ['Tìm homestay', 'homestay Quảng Ngãi'], ['Thuê xe', 'thuê xe Quảng Ngãi'], ['Xe lên Măng Đen','xe đi Măng Đen'], ['Tour địa phương','tour Quảng Ngãi']].map(([label, query]) => <a key={label} href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`} target="_blank" rel="noopener noreferrer">{label} <ArrowUpRight size={14} /></a>)}</section>
-}
 export function ItineraryPage() {
-  const {rows:cloudTrips}=useTrips()
-  const itineraries = (cloudTrips.length ? cloudTrips : localTrips).filter(t => Array.isArray(t.days) && t.days.length)
+  const { user, loading } = useSession()
+  if (loading)
+    return (
+      <p className="container" role="status">
+        Đang mở sổ tay…
+      </p>
+    )
+  return <Planner key={user?.uid ?? 'guest'} uid={user?.uid} />
+}
+
+function Planner({ uid }: { uid?: string }) {
+  const [toast, setToast] = useState<{ text: string; tone: Parameters<Notify>[1] }>()
+  const notify: Notify = (text, tone = 'info') => setToast({ text, tone })
+  useEffect(() => {
+    if (!toast) return
+    const timer = setTimeout(() => setToast(undefined), 3000)
+    return () => clearTimeout(timer)
+  }, [toast])
   const [params, setParams] = useSearchParams()
-  const free = usePlan() === 'free'
   const prefs = parseTrip(params)
-  const pool = free ? itineraries.filter(t => t.id === 'rung-bien-dao') : itineraries
-  const matches = matchItineraries(pool.length ? pool : itineraries, prefs)
-  const current = matches.find(r => r.t.id === params.get('mau')) ?? matches[0]
-  function submit(p: Preferences) {
-    const query = new URLSearchParams({ ngay: String(p.days), gia: String(p.budget) })
-    if (p.tags.length) query.set('so-thich', p.tags.join(','))
-    setParams(query)
+  const [draft, setDraft] = useState(prefs)
+  const [create, setCreate] = useState(false)
+  const [version, bump] = useState(0)
+  const { rows: cloud } = useTrips(),
+    { rows: places } = usePlaces(),
+    { rows: partners } = usePartners()
+  const sea = useForecast(areas[1]),
+    highland = useForecast(areas[3])
+  const templates = useMemo(() => {
+    const valid = cloud.filter(validTemplate)
+    return valid.length ? valid : itineraries
+  }, [cloud])
+  const choices = useMemo(
+    () =>
+      templates.map((t) =>
+        fromTemplate(t, parseTrip(params).budget, (s) => {
+          const rows = s.route === 'diem-den' ? places : partners
+          return rows.find((r) => r.id === s.id || ('slug' in r && r.slug === s.id))
+        }),
+      ),
+    [templates, params, places, partners],
+  )
+  const book = useNotebook(uid, templates, choices, notify)
+  const filtered = params.has('ngay') || params.has('gia') || params.has('so-thich')
+  const matches = matchItineraries(templates, prefs)
+  const results = filtered ? matches.map((m) => m.t) : templates
+  const current = results.find((t) => t.id === params.get('mau')) ?? results[0]
+  const close = filtered && !matches[0]?.exact
+  const note = close
+    ? 'Chưa có mẫu khớp hoàn toàn. Đây là các phương án gần nhất.'
+    : `${results.length} lịch trình ${filtered ? 'phù hợp' : 'mẫu'}.`
+  useEffect(() => {
+    if (window.location.hash === '#goi-y') scroll('goi-y')
+  }, [])
+  function choose(t: Trip) {
+    if (book.trip && !window.confirm('Thay lịch trình đang chỉnh sửa bằng lịch mới?'))
+      return notify('Đã giữ lịch trình hiện tại.')
+    book.choose(t)
+    bump((n) => n + 1)
+    setCreate(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
-  return <article className="container trip"><header className="trip-hero"><p className="eyebrow">SỔ TAY HÀNH TRÌNH · QUẢNG NGÃI</p><h1>Gợi ý lịch trình</h1><p>Chọn số ngày, sở thích và ngân sách rồi bấm gợi ý. Hệ thống xếp mẫu Rừng – Biển – Đảo theo thời tiết và nhịp đi của bạn.</p></header>
-    <TripForm key={`${prefs.days}:${prefs.budget}:${prefs.tags.join()}`} initial={prefs} submit={submit} />
-    {free && <p className="wx-note">Gói miễn phí xem mẫu 5 ngày Rừng – Biển – Đảo. <Link to="/uu-dai">Mở Premium để đổi mọi mẫu →</Link></p>}
-    <SeasonGuide days={prefs.days} tags={prefs.tags} budget={prefs.budget} onApply={id => {
-      const next = new URLSearchParams(params)
-      next.set('mau', id)
-      setParams(next)
-    }} />
-    <p role="status" className="trip-status">{!current ? 'Chưa có lịch trình cho số ngày này.' : current.exact ? `${matches.length} lịch trình phù hợp · ${prefs.days} ngày` : 'Chưa có mẫu khớp hoàn toàn. Dưới đây là gợi ý gần nhất cùng số ngày.'}</p>
-    {current ? <><fieldset className="trip-picker"><legend>Chọn lịch trình mẫu</legend>{matches.map(m => <button key={m.t.id} aria-pressed={m.t.id === current.t.id} onClick={() => { const next = new URLSearchParams(params); next.set('mau', m.t.id); setParams(next) }}>{m.t.name}</button>)}</fieldset>
-      <h2>{current.t.name}</h2><p>{current.t.tags.map(t => interests[t]).join(' · ')}</p>{!current.tagMatch && <p>Mẫu này chưa trùng sở thích bạn chọn.</p>}{!current.budgetMatch && <p>{prefs.budget < current.t.budget[0] ? 'Cao hơn' : 'Thấp hơn'} mức ngân sách bạn chọn.</p>}
-      <div className="trip-columns"><DayTimeline trip={current.t} /><aside><CostSummary trip={current.t} /><BookingLinks /></aside></div>{!free && <TripNotebook key={current.t.id} trip={current.t} />}</> : <button onClick={() => setParams({})}>Đặt lại lựa chọn</button>}
-  </article>
+  function update(patch: Partial<Preferences>, message: string) {
+    setDraft({ ...draft, ...patch })
+    notify(message)
+  }
+  function submit() {
+    const query = new URLSearchParams({ ngay: String(draft.days), gia: String(draft.budget) })
+    if (draft.tags.length) query.set('so-thich', draft.tags.join(','))
+    setParams(query)
+    const found = matchItineraries(templates, draft)
+    if (found[0]?.exact) notify(`Tìm thấy ${found.length} lịch trình phù hợp.`, 'success')
+    else notify('Chưa khớp hoàn toàn. Đã chọn các mẫu gần nhất.', 'warning')
+    scroll('ket-qua')
+  }
+  return (
+    <article className="container trip">
+      <header className="trip-hero">
+        <p className="eyebrow">QUẢNG NGÃI GO · SỔ TAY RIÊNG</p>
+        <h1>Sổ tay hành trình</h1>
+      </header>
+      <section>
+        <h2>Lịch trình đã chốt</h2>
+        {book.error && (
+          <p role="alert" className="text-red-800">
+            {book.error}
+          </p>
+        )}
+        {book.trip ? (
+          <TripNotebook
+            key={version}
+            trip={book.trip}
+            change={book.change}
+            save={book.save}
+            saving={book.saving}
+            notify={notify}
+          />
+        ) : (
+          <div className="trip-book">
+            <BookOpen size={26} />
+            <p>
+              Chưa có lịch trình nào được chốt. Bạn có thể tự lên kế hoạch hoặc chọn một gợi ý bên dưới.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <button
+                className="button button-primary"
+                aria-expanded={create}
+                onClick={() => {
+                  setCreate(!create)
+                  notify(create ? 'Đã đóng phần tạo mới.' : 'Chọn số ngày để bắt đầu.')
+                }}
+              >
+                {create ? 'Hủy tạo' : 'Tự tạo lịch trình mới'}
+              </button>
+              <button
+                className="button"
+                onClick={() => {
+                  scroll('goi-y')
+                  notify('Chọn sở thích để tìm lịch trình.')
+                }}
+              >
+                Xem gợi ý bên dưới ↓
+              </button>
+            </div>
+            {create && (
+              <div className="trip-picker mt-4 flex flex-wrap gap-2">
+                {([...levels, 5] as const).map((days) => (
+                  <button key={days} onClick={() => choose(blank({ ...draft, days }))}>
+                    Tạo {days} ngày
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {book.legacy.map((t) => (
+          <button key={t.name} className="button" onClick={() => choose(t)}>
+            Mở sổ cũ · {t.name}
+          </button>
+        ))}
+      </section>
+      <h2 id="goi-y">Gợi ý lịch trình</h2>
+      <form
+        className="trip-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          submit()
+        }}
+      >
+        <fieldset>
+          <legend>Số ngày</legend>
+          <div className="trip-chips">
+            {([...levels, 5] as const).map((n) => (
+              <label key={n} className={draft.days === n ? 'is-on' : ''}>
+                <input
+                  type="radio"
+                  name="days"
+                  checked={draft.days === n}
+                  onChange={() => update({ days: n }, `Đã chọn ${n} ngày.`)}
+                />
+                <span>{n} ngày</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>
+            Sở thích <small>· có thể chọn nhiều</small>
+          </legend>
+          <div className="trip-chips">
+            {(Object.keys(interests) as Interest[]).map((tag) => {
+              const on = draft.tags.includes(tag)
+              return (
+                <label key={tag} className={on ? 'is-on' : ''}>
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={() =>
+                      update(
+                        { tags: on ? draft.tags.filter((t) => t !== tag) : [...draft.tags, tag] },
+                        `${on ? 'Đã bỏ' : 'Đã chọn'} ${interests[tag]}.`,
+                      )
+                    }
+                  />
+                  <span>{interests[tag]}</span>
+                </label>
+              )
+            })}
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Ngân sách mỗi người</legend>
+          <div className="trip-chips">
+            {levels.map((n) => (
+              <label key={n} className={draft.budget === n ? 'is-on' : ''}>
+                <input
+                  type="radio"
+                  name="budget"
+                  checked={draft.budget === n}
+                  onChange={() => update({ budget: n }, `Ngân sách ${budgets[n - 1]}.`)}
+                />
+                <span>{budgets[n - 1]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <button className="button button-primary">
+          <Route size={16} /> Gợi ý lịch trình
+        </button>
+      </form>
+      <SeasonGuide prefs={draft} sea={sea} highland={highland} notify={notify} choose={choose} />
+      <section id="ket-qua">
+        <h2>Lịch trình mẫu</h2>
+        <p className="trip-status" role="status">
+          {note}
+        </p>
+        <div className="trip-picker flex flex-wrap gap-2">
+          {results.map((t) => (
+            <button
+              key={t.id}
+              aria-pressed={current === t}
+              onClick={() => {
+                const next = new URLSearchParams(params)
+                next.set('mau', t.id)
+                setParams(next)
+                notify(`Đang xem ${t.name}.`)
+              }}
+            >
+              {t.name} · {t.days.length} ngày
+            </button>
+          ))}
+        </div>
+        {close && (
+          <p className="mt-3">
+            {current.days.length !== prefs.days &&
+              `Mẫu có ${current.days.length} ngày thay vì ${prefs.days}. `}
+            {prefs.tags.some((t) => !current.tags.includes(t)) &&
+              `Thiếu nhóm ${prefs.tags
+                .filter((t) => !current.tags.includes(t))
+                .map((t) => interests[t])
+                .join(', ')}. `}
+            {prefs.budget < current.budget[0]
+              ? 'Cao hơn ngân sách đã chọn.'
+              : prefs.budget > current.budget[1]
+                ? 'Thấp hơn ngân sách đã chọn.'
+                : ''}
+          </p>
+        )}
+        <TripView trip={choices[templates.indexOf(current)]} choose={choose} notify={notify} />
+      </section>
+      <div className="trip-columns">
+        <section className="trip-book">
+          <h3>Dịch vụ cho chuyến đi</h3>
+          <p>Tra cứu trên Google Maps và xác nhận giá với nhà cung cấp.</p>
+          <div className="flex flex-wrap gap-2">
+            {services.map(([label, query]) => (
+              <a
+                key={label}
+                target="_blank"
+                rel="noopener noreferrer"
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`}
+                onClick={() => notify(`${label} · Mở Google Maps ở tab mới.`)}
+              >
+                {label}
+                <ArrowUpRight size={14} />
+              </a>
+            ))}
+          </div>
+        </section>
+        <ForecastPanel sea={sea} highland={highland} notify={notify} />
+      </div>
+      {toast && (
+        <div className="trip-toast" data-tone={toast.tone} role="status">
+          <span>{toast.text}</span>
+          <button aria-label="Đóng thông báo" onClick={() => setToast(undefined)}>
+            <X size={18} />
+          </button>
+        </div>
+      )}
+    </article>
+  )
 }

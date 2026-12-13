@@ -1,36 +1,247 @@
 import { useState } from 'react'
-import type { Itinerary } from '../../data/itineraries'
-import { areas } from '../../data/weather-areas'
-import { useForecast } from '../weather/use-forecast'
-import { advisory, condition } from '../../lib/open-meteo'
-import { readRaw, writeLocal } from '../../lib/profile'
-import { useSession } from '../../lib/session'
-import { db } from '../../lib/firebase'
-import { arrayUnion,doc,writeBatch } from 'firebase/firestore'
-import { useRows } from '../../lib/cloud'
+import { Download, Plus, Save, Trash2 } from 'lucide-react'
+import {
+  amount,
+  metadata,
+  money,
+  offline,
+  refresh,
+  slots,
+  type Activity,
+  type Day,
+  type Notify,
+  type Trip,
+} from './model'
+import { Receipt } from './trip-view'
 
-type Entry = { title: string; spent: number }
-export function TripNotebook({trip}: {trip:Itinerary}) {
-  const {profile}=useSession(),{rows,loading,error}=useRows<{id:string;days:Entry[]}>(profile?`users/${profile.uid}/notebooks`:'')
-  if(loading||error)return <p role="status">{error||'Đang mở sổ tay…'}</p>
-  return <NotebookForm key={`${profile?.uid??'local'}:${trip.id}`} trip={trip} uid={profile?.uid} savedDays={rows.find(r=>r.id===trip.id)?.days}/>
+function ActivityForm({ add, notify }: { add: (a: Activity) => void; notify: Notify }) {
+  return (
+    <form
+      className="grid gap-3 rounded-2xl bg-teal-50 p-4"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault()
+        const fields = new FormData(e.currentTarget)
+        const field = (k: string) => String(fields.get(k) ?? '').trim()
+        const name = field('name'),
+          estimated = Number(field('estimated')),
+          spent = Number(field('spent'))
+        if (!name) return notify('Nhập tên hoạt động, địa điểm hoặc món ăn.', 'warning')
+        if (!e.currentTarget.checkValidity() || !amount(estimated) || !amount(spent))
+          return notify('Chi phí phải là số nguyên không âm.', 'warning')
+        add({
+          name,
+          slot: field('slot') as Activity['slot'],
+          location: field('location') || name,
+          description: field('note'),
+          estimated,
+          spent,
+          done: false,
+        })
+      }}
+    >
+      <label>
+        Khung giờ
+        <select name="slot">
+          {slots.map((s) => (
+            <option key={s}>{s}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Tên hoạt động, địa điểm hoặc món ăn
+        <input name="name" maxLength={160} required />
+      </label>
+      <label>
+        Địa điểm
+        <input name="location" maxLength={200} />
+      </label>
+      <label>
+        Ghi chú
+        <input name="note" maxLength={600} />
+      </label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {['estimated', 'spent'].map((k) => (
+          <label key={k}>
+            {k === 'spent' ? 'Đã chi' : 'Dự kiến'} (đồng)
+            <input name={k} type="number" min="0" step="1" placeholder="0" />
+          </label>
+        ))}
+      </div>
+      <button className="button button-primary">Thêm vào ngày này</button>
+    </form>
+  )
 }
-function NotebookForm({trip,uid,savedDays}:{trip:Itinerary;uid?:string;savedDays?:Entry[]}){
-  const key = `qngo:trip:${trip.id}`
-  const [days,setDays] = useState<Entry[]>(() => {
-    const initial = trip.days.map(day => ({title:day.title,spent:0}))
-    try { const saved: unknown = db?savedDays:JSON.parse(readRaw(key) ?? 'null'); return Array.isArray(saved) && saved.length === initial.length && saved.every(d => typeof d?.title === 'string' && d.title.trim() && d.title.length <= 160 && Number.isSafeInteger(d.spent) && d.spent >= 0) ? saved : initial } catch { return initial }
-  })
-  const [message,status] = useState(''), [day,select] = useState(0)
-  const place = trip.days[day].stops[0].id
-  const area = areas.find(a => a.id === place) ?? areas[0], {result,retry} = useForecast(area)
-  const alerts = result?.data && advisory(result.data)
-  function update(entry:Entry) { setDays(prev => prev.map((d,i) => i===day ? entry : d)); status('') }
-  async function save(){if(!db||!uid){status(writeLocal(key,days)?'Đã lưu lịch riêng trên máy.':'Không lưu được trên máy.');return}try{const batch=writeBatch(db);batch.set(doc(db,'users',uid,'notebooks',trip.id),{days});batch.update(doc(db,'users',uid),{savedItineraries:arrayUnion(trip.id)});await batch.commit();status('Đã lưu lịch riêng vào tài khoản.')}catch{status('Không thể lưu lịch vào tài khoản.')}}
-  function download() {
-    const text = [trip.name,...trip.days.flatMap((d,i) => [`\nNgày ${i+1}: ${days[i].title}`,...d.stops.map(s => `${s.slot}: ${s.activity}`),`Thực chi: ${days[i].spent.toLocaleString('vi-VN')} ₫`])].join('\n')
-    const url = URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})), link = document.createElement('a')
-    link.download = `${trip.id}.txt`; link.href = url; link.click(); setTimeout(() => URL.revokeObjectURL(url),1000)
+
+type Props = {
+  trip: Trip
+  change: (trip: Trip) => void
+  save: () => void
+  saving: boolean
+  notify: Notify
+}
+export function TripNotebook({ trip, change, save, saving, notify }: Props) {
+  const [index, select] = useState(0),
+    [adding, setAdding] = useState(false)
+  const day = trip.days[index]
+  function update(patch: Partial<Day>) {
+    change(refresh({ ...trip, days: trip.days.map((d, i) => (i === index ? { ...d, ...patch } : d)) }))
   }
-  return <section className="food-panel"><h2>Sổ tay riêng</h2><form onSubmit={e => { e.preventDefault(); void save() }}><label>Chọn ngày <select value={day} onChange={e => select(Number(e.target.value))}>{days.map((_,i) => <option key={i} value={i}>Ngày {i+1}</option>)}</select></label><label>Kế hoạch trong ngày<input required maxLength={160} value={days[day].title} onChange={e => update({...days[day],title:e.target.value})} /></label><label>Đã chi (đồng)<input type="number" min="0" step="1" max="999999999" value={days[day].spent} onChange={e => update({...days[day],spent:Number(e.target.value)})} /></label><p>Tổng thực chi: {days.reduce((sum,d) => sum+d.spent,0).toLocaleString('vi-VN')} ₫</p><button className="button button-primary">Lưu thay đổi</button><p role="status">{message}</p></form><button className="food-link" onClick={download}>Tải lịch trình dùng ngoại tuyến (.txt)</button><h3>Dự báo hiện tại gần điểm đầu ngày · {area.name}</h3>{result?.data ? <p>{condition(result.data.now.code)} · {result.data.now.temp ?? '—'}°C. {alerts?.rain && 'Nguy cơ mưa lớn.'} {alerts?.wind && 'Gió mạnh.'} {alerts?.fog && 'Lưu ý sương mù.'}</p> : result?.error ? <button onClick={retry}>Chưa có dự báo · Thử lại</button> : <p>Đang tải dự báo…</p>}</section>
+  function edit(i: number, patch: Partial<Activity>) {
+    update({ activities: day.activities.map((a, j) => (i === j ? { ...a, ...patch } : a)) })
+  }
+  function download() {
+    let url = ''
+    try {
+      url = URL.createObjectURL(new Blob([offline(trip)], { type: 'text/plain;charset=utf-8' }))
+      const link = document.createElement('a')
+      link.download = 'lich-trinh-quang-ngai.txt'
+      link.href = url
+      document.body.append(link)
+      try {
+        link.click()
+      } finally {
+        link.remove()
+      }
+      notify('Đã tạo tệp lịch trình ngoại tuyến.', 'success')
+    } catch {
+      notify('Không tạo được tệp. Hãy thử lại trên trình duyệt khác.', 'error')
+    } finally {
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 1500)
+    }
+  }
+  return (
+    <div className="trip-editor">
+      <p className="my-3">{metadata(trip)}</p>
+      <div className="trip-picker flex flex-wrap gap-2" aria-label="Chọn ngày">
+        {trip.days.map((d, i) => (
+          <button
+            key={i}
+            aria-pressed={i === index}
+            onClick={() => {
+              if (i !== index) setAdding(false)
+              select(i)
+              notify(`Ngày ${i + 1} · ${d.title}`)
+            }}
+          >
+            Ngày {i + 1}
+          </button>
+        ))}
+      </div>
+      <div className="trip-columns">
+        <section className="trip-day grid gap-3">
+          <label>
+            Tên chuyến đi
+            <input
+              maxLength={160}
+              value={trip.name}
+              onChange={(e) => change(refresh({ ...trip, name: e.target.value }))}
+            />
+          </label>
+          <label>
+            Kế hoạch ngày {index + 1}
+            <input
+              maxLength={160}
+              value={day.title}
+              onChange={(e) => update({ title: e.target.value })}
+            />
+          </label>
+          <label>
+            Ghi chú thời tiết
+            <input
+              maxLength={600}
+              value={day.weather}
+              placeholder="Ví dụ: kiểm tra giờ tàu khi gió mạnh"
+              onChange={(e) => update({ weather: e.target.value })}
+            />
+          </label>
+          {!day.activities.length ? (
+            <p>Ngày này chưa có hoạt động.</p>
+          ) : (
+            <ol>
+              {day.activities.map((a, i) => (
+                <li key={i}>
+                  <small>{a.slot}</small>
+                  <label className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={a.done}
+                      aria-label={`Hoàn thành ${a.name}`}
+                      onChange={(e) => {
+                        edit(i, { done: e.target.checked })
+                        notify(e.target.checked ? 'Đã đánh dấu hoàn thành.' : 'Đã bỏ dấu hoàn thành.')
+                      }}
+                    />
+                    <strong className={a.done ? 'line-through' : ''}>{a.name}</strong>
+                  </label>
+                  {a.name !== a.location && <p>{a.location}</p>}
+                  <p>{a.description}</p>
+                  <p>Dự kiến {money(a.estimated)}</p>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="min-w-0 flex-1">
+                      Đã chi (đồng)
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        placeholder="0"
+                        value={a.spent || ''}
+                        onChange={(e) => {
+                          const n = Number(e.target.value)
+                          if (amount(n) && !e.target.validity.badInput) edit(i, { spent: n })
+                          else notify('Nhập số tiền nguyên không âm.', 'warning')
+                        }}
+                        onBlur={() => notify(`Đã chi ${money(a.spent)} cho ${a.name}`)}
+                      />
+                    </label>
+                    <button
+                      className="button text-red-800"
+                      aria-label={`Xóa ${a.name}`}
+                      onClick={() => {
+                        update({ activities: day.activities.filter((_, j) => i !== j) })
+                        notify(`Đã xóa ${a.name}.`, 'warning')
+                      }}
+                    >
+                      <Trash2 size={16} /> Xóa
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+          <button
+            className="button"
+            aria-expanded={adding}
+            onClick={() => {
+              setAdding(!adding)
+              notify(adding ? 'Đã đóng biểu mẫu.' : `Thêm hoạt động cho ngày ${index + 1}.`)
+            }}
+          >
+            <Plus size={16} />
+            {adding ? 'Hủy thêm' : 'Thêm hoạt động'}
+          </button>
+          {adding && (
+            <ActivityForm
+              notify={notify}
+              add={(a) => {
+                update({ activities: [...day.activities, a] })
+                setAdding(false)
+                notify(`Đã thêm ${a.name} vào ngày ${index + 1}.`, 'success')
+              }}
+            />
+          )}
+        </section>
+        <div className="grid gap-3">
+          <Receipt trip={trip} />
+          <button className="button button-primary" disabled={saving} onClick={save}>
+            <Save size={16} />
+            {saving ? 'Đang đồng bộ…' : 'Lưu thay đổi'}
+          </button>
+          <button className="button" onClick={download}>
+            <Download size={16} /> Tải lịch trình dùng ngoại tuyến (.txt)
+          </button>
+        </div>
+      </div>
+    </div>
+  )
 }
