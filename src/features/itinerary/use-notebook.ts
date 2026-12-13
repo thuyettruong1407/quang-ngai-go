@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { arrayUnion, doc, writeBatch } from 'firebase/firestore'
+import { arrayRemove, arrayUnion, doc, runTransaction, writeBatch } from 'firebase/firestore'
 import type { Itinerary } from '../../data/itineraries'
 import { db } from '../../lib/firebase'
 import { useRows } from '../../lib/cloud'
@@ -51,6 +51,7 @@ export function useNotebook(
   const key = `qngo:trip:v2:${uid ?? 'guest'}`
   const { rows, error } = useRows(uid ? `users/${uid}/notebooks` : '')
   const [local, setLocal] = useState(() => restore(read(key)))
+  const [deleting, setDeleting] = useState(false)
   const [edited, setEdited] = useState(false),
     [saving, setSaving] = useState(false)
   const cloud = restore(rows.find((r) => r.id === 'current'))
@@ -67,6 +68,53 @@ export function useNotebook(
     change(next)
     if (writeLocal(key, next)) notify('Đã chốt lịch trình và lưu bản nháp trên máy.', 'success')
     else notify('Đã chốt nhưng không thể lưu trên máy. Hãy tải tệp dự phòng.', 'warning')
+  }
+  async function remove() {
+    if (!trip || saving || deleting) return
+    const target = cloud ? ` và bản lưu “${cloud.name}” trong tài khoản` : ''
+    if (
+      !window.confirm(
+        `Xóa lịch trình “${trip.name}” trên máy${target}? Toàn bộ hoạt động và chi phí sẽ bị xóa. Không thể hoàn tác.`,
+      )
+    ) {
+      return notify('Đã hủy xóa và giữ nguyên lịch trình.')
+    }
+    const original = readRaw(key)
+    setDeleting(true)
+    notify('Đang xóa lịch trình…')
+    try {
+      if (uid && db) {
+        const ref = doc(db, 'users', uid, 'notebooks', 'current')
+        const profile = doc(db, 'users', uid)
+        const conflict = new Error('changed')
+        try {
+          await runTransaction(db, async (tx) => {
+            const snapshot = await tx.get(ref)
+            if (!snapshot.exists()) return
+            if (!cloud || snapshot.get('updatedAt') !== cloud.updatedAt) throw conflict
+            tx.delete(ref)
+            tx.update(profile, { savedItineraries: arrayRemove('current') })
+          })
+        } catch (error) {
+          return error === conflict
+            ? notify('Bản lưu đã thay đổi. Hãy kiểm tra lại trước khi xóa.', 'warning')
+            : notify('Chưa xóa được lịch trình. Hãy kiểm tra kết nối và thử lại.', 'error')
+        }
+      }
+      try {
+        if (localStorage.getItem(key) !== original)
+          return notify('Bản trên máy vừa thay đổi nên được giữ lại. Hãy tải lại trang.', 'warning')
+        localStorage.removeItem(key)
+      } catch {
+        return notify('Không xóa được bản trên máy. Hãy kiểm tra quyền lưu trữ.', 'error')
+      }
+      setEdited(true)
+      setLocal(null)
+      notify('Đã xóa lịch trình và toàn bộ chi phí.', 'success')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    } finally {
+      setDeleting(false)
+    }
   }
   async function save() {
     if (!trip) return
@@ -107,6 +155,8 @@ export function useNotebook(
     legacy,
     change,
     choose,
+    remove,
+    deleting,
     save,
     saving,
     error: error ? 'Không đọc được sổ trên đám mây. Bạn vẫn có thể dùng bản trên máy.' : '',

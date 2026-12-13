@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowUpRight, BookOpen, Route, X } from 'lucide-react'
+import { ArrowUpRight, BookOpen, Route, Trash2, X } from 'lucide-react'
 import { budgets, interests, itineraries, type Interest } from '../data/itineraries'
 import { areas } from '../data/weather-areas'
 import { usePlaces, usePartners, useTrips } from '../lib/catalog'
@@ -82,6 +82,7 @@ function Planner({ uid }: { uid?: string }) {
     if (window.location.hash === '#goi-y') scroll('goi-y')
   }, [])
   function choose(t: Trip) {
+    if (book.deleting) return notify('Vui lòng đợi xóa lịch trình xong.')
     if (book.trip && !window.confirm('Thay lịch trình đang chỉnh sửa bằng lịch mới?'))
       return notify('Đã giữ lịch trình hiện tại.')
     book.choose(t)
@@ -109,21 +110,35 @@ function Planner({ uid }: { uid?: string }) {
         <h1>Sổ tay hành trình</h1>
       </header>
       <section>
-        <h2>Lịch trình đã chốt</h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2>Lịch trình đã chốt</h2>
+          {book.trip && (
+            <button
+              className="button border border-red-200 text-red-800 hover:bg-red-50"
+              disabled={book.saving || book.deleting}
+              onClick={book.remove}
+            >
+              <Trash2 size={16} aria-hidden="true" />
+              {book.deleting ? 'Đang xóa…' : 'Xóa lịch trình'}
+            </button>
+          )}
+        </div>
         {book.error && (
           <p role="alert" className="text-red-800">
             {book.error}
           </p>
         )}
         {book.trip ? (
-          <TripNotebook
-            key={version}
-            trip={book.trip}
-            change={book.change}
-            save={book.save}
-            saving={book.saving}
-            notify={notify}
-          />
+          <div inert={book.deleting} aria-busy={book.deleting}>
+            <TripNotebook
+              key={version}
+              trip={book.trip}
+              change={book.change}
+              save={book.save}
+              saving={book.saving}
+              notify={notify}
+            />
+          </div>
         ) : (
           <div className="trip-book">
             <BookOpen size={26} />
