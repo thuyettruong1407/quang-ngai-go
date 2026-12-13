@@ -1,0 +1,11 @@
+{
+  "id": "./", "name": "Quảng Ngãi GO", "short_name": "QN GO", "lang": "vi",
+  "description": "Đi như người Quảng — biển đảo, đồng bằng và núi rừng trong một hành trình.",
+  "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#FFFFFF", "theme_color": "#3DBE8B",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

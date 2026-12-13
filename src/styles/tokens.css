@@ -1,0 +1,35 @@
+:root {
+  --color-leaf: #3DBE8B;
+  --color-jade: #10B981;
+  --color-leaf-soft: #CFF2E1;
+  --color-leaf-deep: #08734f;
+  --color-leaf-dark: #14533d;
+  --color-cream: #F8FAFC;
+  --color-white: #FFFFFF;
+  --color-sun: #FFE08A;
+  --color-sun-deep: #F59E0B;
+  --color-orange: #FFA36C;
+  --color-coral: #F97316;
+  --color-sea: #0EA5E9;
+  --color-sea-deep: #0284C7;
+  --color-dusk: #5B4B8A;
+  --color-forest: #166534;
+  --color-ink: #0F172A;
+  --color-muted: #334155;
+  --color-line: #dce8e1;
+  --region-sea: linear-gradient(145deg, #075985, #0e6481);
+  --region-plain: linear-gradient(145deg, #804217, #7b5010);
+  --region-highland: linear-gradient(145deg, #14533d, #166044);
+  --shadow-card: 0 1px 1px rgb(15 23 42 / 4%), 0 10px 28px rgb(16 185 129 / 8%), 0 18px 40px rgb(15 23 42 / 6%);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 5%), 0 14px 36px rgb(16 185 129 / 12%), 0 24px 48px rgb(245 158 11 / 8%);
+  --shadow-glass: 0 8px 32px rgb(20 83 61 / 8%), inset 0 1px 0 rgb(255 255 255 / 70%);
+  --glass-bg: rgb(255 254 251 / 78%);
+  --glass-border: rgb(220 232 225 / 70%);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  font-family: 'Be Vietnam Pro', 'Plus Jakarta Sans', Inter, 'Segoe UI', Tahoma, sans-serif;
+}

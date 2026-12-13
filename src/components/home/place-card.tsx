@@ -1,0 +1,20 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { MapPin } from 'lucide-react'
+import type { FeaturedPlace } from '../../types/place'
+
+export function PlaceCard({ place }: { place: FeaturedPlace }) {
+  const title = place.name?.trim() || 'Đang cập nhật'
+  const area = place.area?.trim() || 'Đang cập nhật'
+  const [failed, setFailed] = useState(false)
+  return <article className="place-card">
+    <Link to={`/diem-den/${place.id}`}>
+      <div className={`place-image place-image-${place.kind}`}>
+        {place.imageUrl && !failed ? <img onError={() => setFailed(true)} loading="lazy" src={place.imageUrl} alt="" /> : <span>{title.charAt(0)}</span>}
+      </div>
+      <div className="place-card-body"><div><h3>{title}</h3><p className="place-area"><MapPin size={13} /> {area}</p></div>
+        <div className="place-tags">{place.tags.slice(0,2).map(tag => <span key={tag}>{tag}</span>)}</div>
+      </div>
+    </Link>
+  </article>
+}

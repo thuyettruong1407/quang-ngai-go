@@ -1,0 +1,105 @@
+import { useState } from 'react'
+import {
+  arrayUnion,
+  collection,
+  doc,
+  increment,
+  runTransaction,
+  serverTimestamp,
+} from 'firebase/firestore'
+import { useRows } from '../../lib/cloud'
+import { db } from '../../lib/firebase'
+
+export function CheckInQueue() {
+  const { rows } = useRows('checkins'),
+    [msg, status] = useState('')
+  return (
+    <section>
+      <h3>Xác nhận check-in</h3>
+      {rows
+        .filter((r) => r.status === 'pending')
+        .map((r) => (
+          <p key={r.id}>
+            {r.uid} · {r.point} · {r.distance} m{' '}
+            <button
+              onClick={async () => {
+                try {
+                  await runTransaction(db!, async (t) => {
+                    const c = doc(db!, 'checkins', r.id)
+                    if ((await t.get(c)).data()?.status !== 'pending')
+                      throw Error('Đã xử lý.')
+                    t.update(doc(db!, 'users', r.uid), {
+                      visitedPlaces: arrayUnion(r.point),
+                      badges: arrayUnion('Dấu chân đầu tiên'),
+                    })
+                    t.update(c, { status: 'approved' })
+                  })
+                  status('Đã xác nhận.')
+                } catch (e) {
+                  status((e as Error).message)
+                }
+              }}
+            >
+              Xác nhận
+            </button>
+          </p>
+        ))}
+      <p>{msg}</p>
+    </section>
+  )
+}
+export function Redeem() {
+  const { rows } = useRows('vouchers'),
+    [msg, status] = useState('')
+  return (
+    <form
+      className="cloud-form"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        const data = new FormData(e.currentTarget),
+          id = String(data.get('voucher'))
+        try {
+          await runTransaction(db!, async (t) => {
+            const v = doc(db!, 'vouchers', id),
+              c = doc(db!, 'voucherCodes', id),
+              detail = (await t.get(v)).data(),
+              code = (await t.get(c)).data()?.code
+            if (
+              !detail ||
+              !code ||
+              code !== String(data.get('code')).trim() ||
+              !detail.visible ||
+              !(detail.quantity > 0) ||
+              Date.now() >= Date.parse(detail.expires + 'T23:59:59.999+07:00')
+            )
+              throw Error('Mã không hợp lệ, hết hạn hoặc đã hết lượt.')
+            t.update(v, { quantity: increment(-1) })
+            t.set(doc(collection(db!, 'redemptions')), {
+              voucher: id,
+              createdAt: serverTimestamp(),
+            })
+            t.set(doc(collection(db!, 'voucherRedemptions')), {
+              voucher: id,
+              createdAt: serverTimestamp(),
+            })
+          })
+          status('Đã ghi nhận một lượt đổi.')
+        } catch (e) {
+          status((e as Error).message)
+        }
+      }}
+    >
+      <h3>Đối chiếu tại quầy</h3>
+      <select aria-label="Voucher" name="voucher">
+        {rows.map((r) => (
+          <option key={r.id} value={r.id}>
+            {r.title}
+          </option>
+        ))}
+      </select>
+      <input required placeholder="Mã trên phiếu QR" name="code" />
+      <button>Ghi nhận đổi phiếu</button>
+      <p role="status">{msg}</p>
+    </form>
+  )
+}

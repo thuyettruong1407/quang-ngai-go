@@ -1,0 +1,92 @@
+@import './styles/tokens.css';
+@import 'tailwindcss';
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body, button, input, select, textarea { font-family: inherit; }
+body { margin: 0; min-width: 320px; background: var(--color-cream); color: var(--color-ink); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-size: 16px; line-height: 1.65; }
+button, a { font: inherit; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { color: var(--color-ink); font-weight: 800; letter-spacing: -.03em; }
+p { color: var(--color-muted); }
+.card-details {
+  margin: auto;
+  width: min(390px, 90vw);
+  padding: 26px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-3xl);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-lift);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: drawer-in .32s cubic-bezier(.22,1,.36,1) both;
+}
+.card-details::backdrop { background: rgb(15 23 42 / 42%); backdrop-filter: blur(6px); }
+.card-details h2 { font-size: 23px; font-weight: 800; margin-bottom: 10px; }
+.card-details form { margin-top: 20px; }
+.home-search:focus-within { outline: 2px solid var(--color-leaf-deep); }
+.home-search #home-search { min-width: 0; font-size: 16px; }
+.place-card .round-arrow, .eatery-card .round-arrow { width: 44px; height: 44px; }
+.eatery-card .eatery-image strong, .ticket-cta .ticket-button { color: var(--color-ink); }
+.eatery-card .eatery-image strong { background: var(--color-sun); font-size: 12px; }
+.eatery-card .eatery-info small { color: var(--color-leaf-dark); }
+.eatery-image img, .place-image img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.weather-chip { display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 16px; border-radius:var(--radius-3xl); background:var(--glass-bg); border:1px solid var(--glass-border); box-shadow:var(--shadow-card); backdrop-filter:blur(12px); }
+.weather-copy { display:grid; gap:2px; min-width:0; }
+.weather-copy b { color:var(--color-ink); font-size:14px; }
+.weather-copy em { font-style:normal; color:var(--color-muted); font-variant-numeric:tabular-nums; }
+.place-area, .eatery-area { margin:4px 0 0; font-size:13px; }
+.eatery-kicker { letter-spacing:.04em; text-transform:uppercase; font-size:11px; font-weight:700; }
+.eatery-dish { margin-top:6px; }
+.eatery-score { display:block; margin-top:6px; font-variant-numeric:tabular-nums; }
+.home-section + .ticket-cta { margin-top: 32px; }
+.button { min-height: 44px; border: 0; transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.button:active, .cloud-action:active, .bottom-nav-item:active, .place-card:active, .eatery-card:active, .atlas-tools :is(button,a):active, .food-filter button:active, .home-region:active { transform: scale(.97); }
+.button-primary { background: linear-gradient(135deg, var(--color-jade), var(--color-leaf)); color: #fff; }
+[role=status]:empty { display: none; }
+[role=status]:not(:empty) { padding: 10px 14px; border-radius: var(--radius-md); background: var(--color-leaf-soft); color: var(--color-ink); }
+.place-card, .eatery-card { border-radius: var(--radius-3xl); overflow: hidden; box-shadow: var(--shadow-card); background: var(--color-white); border: 1px solid var(--glass-border); transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease; }
+.place-card:hover, .eatery-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+.app-grain { pointer-events: none; position: fixed; inset: 0; z-index: 1; opacity: .03; background-image: radial-gradient(circle at 1px 1px, #0f172a 1px, transparent 0), linear-gradient(180deg, rgb(16 185 129 / .02), transparent 40%); background-size: 18px 18px, 100% 100%; }
+.app-shell { position: relative; }
+.app-shell > :where(main, aside) { position: relative; z-index: 2; }
+.skip-link { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.skip-link:focus, .skip-link:focus-visible { position: fixed !important; width: auto; height: auto; margin: 0; clip: auto; overflow: visible; left: 16px; top: 10px; z-index: 40; padding: 10px 14px; }
+.home-regions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px auto; }
+.home-region { display: flex; flex-direction: column; min-height: 76px; align-items: center; justify-content: center; gap: 4px; padding: 12px 16px; border-radius: var(--radius-3xl); font-weight: 800; text-align: center; color: #fff; line-height: 1.25; box-shadow: var(--shadow-card); border: 1px solid rgb(255 255 255 / 28%); transition: transform .2s ease, box-shadow .2s ease; }
+.home-region:hover { transform: translateY(-3px); box-shadow: var(--shadow-lift); }
+.home-region small { display: block; font-weight: 500; font-size: 13px; opacity: .92; }
+.home-region.bien { background: var(--region-sea); }
+.home-region.dong { background: var(--region-plain); }
+.home-region.nui { background: var(--region-highland); }
+.season-guide { margin: 16px auto 8px; }
+.season-head { padding: 22px 20px; border-radius: var(--radius-xl); background: linear-gradient(160deg, #ecfeff, #fff, var(--color-leaf-soft)); border: 1px solid var(--color-line); box-shadow: var(--shadow-card); }
+.season-head h2 { margin: 0 0 8px; font-size: clamp(22px, 5vw, 32px); }
+.season-lead { max-width: 42ch; margin: 0 0 16px; }
+.season-result { margin-top: 16px; display: grid; gap: 14px; animation: fade-in .35s ease both; }
+.season-quote { margin: 0; padding: 18px 20px; border-left: 5px solid var(--color-sun-deep); background: #fff; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; }
+.season-days ol { list-style: none; padding: 0; display: grid; gap: 12px; }
+.season-days li { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 14px; background: #fff; border-radius: var(--radius-2xl); box-shadow: var(--shadow-card); }
+.season-day-no { font-weight: 800; color: var(--color-coral); font-variant-numeric: tabular-nums; }
+.premium-strip { display: flex !important; align-items: stretch; gap: 18px; }
+.premium-copy { flex: 1; min-width: 0; }
+.premium-copy h2 { margin: 6px 0 10px; }
+.premium-copy p { max-width: 52ch; }
+.skeleton { display: block; min-height: 14px; border-radius: var(--radius-2xl); background: linear-gradient(90deg, #e2ebe6 20%, #f7fbf8 48%, #e2ebe6 76%); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
+.skeleton-card { min-height: 168px; border-radius: var(--radius-3xl); box-shadow: var(--shadow-card); }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drawer-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .premium-strip .cloud-action { animation: fade-up .36s ease-out; }
+}
+.route-view { animation: fade-up .35s ease both; }
+@media (max-width: 767px) {
+  .places-grid .skeleton-card { flex: 0 0 230px; }
+  .container { padding-left: 16px; padding-right: 16px; }
+  .home-regions { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button, .place-card, .eatery-card, .route-view, .skeleton, .premium-strip, .season-result, .home-region, .card-details { animation: none; transition: none; }
+}

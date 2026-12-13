@@ -1,0 +1,37 @@
+import { lazy,Suspense } from 'react'
+import { db } from './lib/firebase'
+import { Transfer } from './features/offers/cloud-offers'
+import { Route, Routes } from 'react-router-dom'
+import { AppShell } from './components/layout/app-shell'
+import { FoodPage, FoodDetailPage } from './pages/food'
+import { HomePage } from './pages/home'
+import { ItineraryPage } from './pages/itinerary'
+import { MapPage } from './pages/map'
+import { MePage } from './pages/me'
+import { RecapPage } from './features/journal/recap'
+import { WeatherPage } from './pages/weather'
+import { OffersPage, CheckoutPage } from './features/offers/pages'
+import { NotFoundPage } from './pages/not-found'
+import { DestinationListPage, DestinationDetailPage } from './features/destinations/pages'
+
+const Dashboard=lazy(()=>import('./features/admin/dashboard'))
+export default function App() {
+  return <Routes>
+    <Route element={<AppShell />}>
+      <Route path="admin/*" element={<Suspense fallback={<p>Đang mở quản trị…</p>}><Dashboard/></Suspense>}/>
+      <Route index element={<HomePage />} />
+      <Route path="diem-den" element={<DestinationListPage />} />
+      <Route path="diem-den/:id" element={<DestinationDetailPage />} />
+      <Route path="ban-do" element={<MapPage />} />
+      <Route path="thoi-tiet" element={<WeatherPage />} />
+      <Route path="an-gi" element={<FoodPage />} />
+      <Route path="an-gi/:id" element={<FoodDetailPage />} />
+      <Route path="lich-trinh" element={<ItineraryPage />} />
+      <Route path="toi" element={<MePage />} />
+      <Route path="toi/recap" element={<RecapPage />} />
+      <Route path="uu-dai" element={<OffersPage />} />
+      <Route path="uu-dai/mua-goi" element={db?<Transfer/>:<CheckoutPage />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Route>
+  </Routes>
+}

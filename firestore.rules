@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function self(uid) { return request.auth != null && request.auth.uid == uid; }
+  function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+  function active() { return request.auth != null && profile().locked == false; }
+  function admin() { return active() && profile().role == 'admin'; }
+  function paid() { return active() && profile().plan in ['premium_trip','premium_year'] && profile().premiumExpireAt > request.time; }
+  match /users/{uid} {
+   allow read: if self(uid) || admin();
+   allow create: if self(uid) && request.resource.data.keys().hasOnly(['uid','email','displayName','avatar','role','plan','premiumExpireAt','locked','visitedPlaces','badges','savedItineraries']) && request.resource.data.uid == uid && request.resource.data.email == request.auth.token.email && request.resource.data.role == 'user' && request.resource.data.plan == 'free' && request.resource.data.premiumExpireAt == null && request.resource.data.locked == false && request.resource.data.visitedPlaces == [] && request.resource.data.badges == [] && request.resource.data.savedItineraries == [];
+   allow update: if admin() || (self(uid) && active() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','avatar','savedItineraries']));
+  }
+  match /{catalog}/{id} {
+   allow read: if catalog in ['places','eateries','alerts','siteConfig','itineraries','vouchers'];
+   allow write: if catalog in ['places','eateries','alerts','siteConfig','itineraries','vouchers','voucherCodes'] && admin();
+  }
+  match /voucherCodes/{id} {
+   allow get: if admin() || (get(/databases/$(database)/documents/vouchers/$(id)).data.visible && (!get(/databases/$(database)/documents/vouchers/$(id)).data.premium || paid()));
+  }
+  match /reviews/{id} {
+   function valid() { let d=request.resource.data; return active() && d.keys().hasOnly(['uid','point','stars','comment','photo','author','checkedIn','updatedAt']) && d.uid == request.auth.uid && id == d.point+'_'+d.uid && d.point is string && d.stars is int && d.stars >= 1 && d.stars <= 5 && d.comment is string && d.comment.size() <= 1000 && d.photo is string && d.author is string && d.author.size() <= 160 && d.checkedIn == (d.point in profile().visitedPlaces) && d.updatedAt == request.time && (exists(/databases/$(database)/documents/places/$(d.point)) || exists(/databases/$(database)/documents/eateries/$(d.point))); }
+   allow read: if true;
+   allow create: if valid(); allow update: if self(resource.data.uid) && valid(); allow delete: if admin() || (active() && self(resource.data.uid));
+  }
+  match /reports/{id} {
+   allow create: if active() && request.resource.data.keys().hasOnly(['uid','point','note','status','createdAt']) && self(request.resource.data.uid) && request.resource.data.status == 'pending' && request.resource.data.note is string && request.resource.data.note.size() > 0 && request.resource.data.note.size() <= 500 && request.resource.data.createdAt == request.time;
+   allow read, update, delete: if admin();
+  }
+  match /checkins/{id} {
+   allow create: if active() && request.resource.data.keys().hasOnly(['uid','point','distance','createdAt','status']) && self(request.resource.data.uid) && request.resource.data.point is string && request.resource.data.distance is int && request.resource.data.distance >= 0 && request.resource.data.distance <= 500 && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+   allow read,update,delete: if admin();
+  }
+  match /users/{uid}/notebooks/{trip} {
+   allow read: if admin() || (self(uid) && active());
+   allow create,update: if self(uid) && paid() && request.resource.data.keys().hasOnly(['days']) && request.resource.data.days is list && request.resource.data.days.size() > 0 && request.resource.data.days.size() <= 90;
+   allow delete: if self(uid) && active();
+  }
+  match /premiumRequests/{id} {
+   allow read: if self(id) || admin();
+   allow create, update: if self(id) && active() && request.resource.data.keys().hasOnly(['uid','plan','status','createdAt']) && self(request.resource.data.uid) && request.resource.data.plan in ['premium_trip','premium_year'] && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+   allow update, delete: if admin();
+  }
+  match /redemptions/{id} {allow read,write: if admin();}
+  match /voucherRedemptions/{id} {allow read,write: if admin();}
+ }
+}

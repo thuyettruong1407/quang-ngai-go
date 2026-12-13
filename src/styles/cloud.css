@@ -1,0 +1,222 @@
+.premium-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-block: 18px;
+  padding: clamp(18px, 4vw, 38px);
+  border: 2px solid #facc15;
+  border-radius: var(--radius-3xl);
+  color: #173e33;
+  background: linear-gradient(
+    112deg,
+    #ffe08a,
+    #ffd094 45%,
+    #cff2e1 85%,
+    #99e6cb
+  );
+  box-shadow: 0 10px 32px rgb(245 158 11 / 22%), 0 2px 0 rgb(255 255 255 / 55%) inset;
+}
+.premium-strip small,
+.admin-layout nav small {
+  font-size: 0.73rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+}
+.premium-strip h2,
+.admin-layout h1,
+.admin-layout h2 {
+  font-weight: 800;
+  font-size: clamp(1.45rem, 3vw, 2.3rem);
+  letter-spacing: -0.04em;
+}
+.premium-strip p {
+  max-width: 58ch;
+}
+.cloud-action,
+.cloud-form button,
+.admin-layout button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  min-height: 44px;
+  padding: 7px 14px;
+  font-weight: 700;
+  background: #cff2e1;
+  color: #0F172A;
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease;
+}
+.premium-strip .cloud-action,
+.premium-nav {
+  color: #fff;
+  background: #15583f;
+}
+.cloud-form button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.cloud-form label,
+.cloud-form form,
+.cloud-form fieldset {
+  display: grid;
+  gap: 7px;
+}
+.cloud-form form,
+.cloud-form fieldset,
+.admin-layout main {
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+}
+.cloud-form input:not([type='checkbox']),
+.cloud-form textarea,
+.cloud-form select {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border-radius: 10px;
+  background: #f5faf7;
+  border: 1px solid #a8c6b5;
+}
+.cloud-form article,
+.admin-row {
+  margin: 8px 0;
+  padding: 12px;
+  border-bottom: 1px dashed #b4cabe;
+}
+.cloud-form button {
+  margin: 4px;
+}
+.cloud-form summary {
+  cursor: pointer;
+  padding: 10px;
+}
+.admin-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 20px;
+  padding-block: 24px;
+}
+.admin-layout nav {
+  align-self: start;
+  padding: 16px;
+  border-radius: 20px;
+  color: white;
+  background: linear-gradient(160deg, #124c39, #24625c);
+}
+.admin-layout nav button {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+}
+.admin-layout nav [aria-pressed='true'] {
+  background: #ffe08a;
+  color: #254a38;
+}
+.admin-layout main {
+  min-width: 0;
+}
+.admin-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 10px;
+}
+.kpi-grid article {
+  display: grid;
+  padding: 14px;
+  border-radius: 16px;
+  background: #cff2e1;
+}
+.kpi-grid strong {
+  font-size: 2rem;
+}
+.atlas-pin.island {
+  background: #0ea5e9;
+}
+.atlas-pin.nature {
+  background: #a9c995;
+}
+.atlas-pin.urban {
+  background: #fb923c;
+}
+.navbar:has(.premium-nav) {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.nav-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.premium-nav {
+  background: linear-gradient(135deg, #f59e0b, #f97316) !important;
+  color: var(--color-ink) !important;
+  box-shadow: 0 6px 16px rgb(249 115 22 / 28%);
+}
+.cloud-action:focus-visible,
+.admin-layout button:focus-visible {
+  outline: 3px solid #0ea5e9;
+}
+.premium-strip .cloud-action:hover {
+  background: #267448;
+}
+@media (max-width: 760px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+    padding-block: 12px;
+  }
+  .admin-layout nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-layout nav small,
+  .admin-layout nav h1 {
+    display: none;
+  }
+  .admin-layout nav button {
+    width: auto;
+    white-space: nowrap;
+    min-height: 44px;
+  }
+  .navbar .cloud-action {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+  .navbar .nav-search {
+    display: none;
+  }
+  .premium-strip {
+    margin-inline: auto;
+    padding: 18px;
+  }
+  .premium-strip h2 { font-size: 1.35rem; }
+  .cloud-form fieldset {
+    padding: 8px;
+  }
+  .kpi-grid article { min-height: 88px; }
+}

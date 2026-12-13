@@ -1,0 +1,47 @@
+"""Check the profile against a running Vite preview using Python Playwright and Edge."""
+import sys
+from playwright.sync_api import sync_playwright, expect
+
+base = sys.argv[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel='msedge')
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+    me, detail = ctx.new_page(), ctx.new_page()
+    me.goto(base + '/toi', wait_until='domcontentloaded')
+    me.evaluate("localStorage.setItem('qngo:profile:v1','{'); localStorage.setItem('qngo:favorites:v1', JSON.stringify({v:1,items:[{kind:'place',id:'missing'}]}))")
+    me.reload(wait_until='domcontentloaded')
+    expect(me.locator('h1')).to_have_text('Bạn ghé Quảng Ngãi')
+    expect(me.get_by_text('Chưa có địa điểm hay quán yêu thích.', exact=False)).to_be_visible()
+    me.get_by_role('button', name='Sửa tên hiển thị').click()
+    field = me.get_by_label('Tên hiển thị', exact=True)
+    field.fill('   ')
+    expect(me.get_by_role('button', name='Lưu tên')).to_be_disabled()
+    field.fill('  Mai Anh  ')
+    me.get_by_role('button', name='Lưu tên').click()
+    me.reload(wait_until='domcontentloaded')
+    expect(me.locator('h1')).to_have_text('Mai Anh')
+    for route in ['/diem-den/ly-son', '/an-gi/don-co-luy']:
+        detail.goto(base + route, wait_until='domcontentloaded')
+        detail.get_by_role('button', name='Thêm vào yêu thích').click()
+    expect(me.locator('.profile-list li')).to_have_count(2)
+    me.get_by_role('button', name='Bỏ yêu thích: Don Cô Lũy').click()
+    expect(detail.get_by_role('button', name='Thêm vào yêu thích')).to_be_visible()
+    me.reload(wait_until='domcontentloaded')
+    expect(me.locator('.profile-list a')).to_have_attribute('href','/diem-den/ly-son')
+    detail.evaluate("() => { Storage.prototype.setItem = () => { throw new Error('full') } }")
+    detail.get_by_role('button', name='Thêm vào yêu thích').click()
+    expect(detail.get_by_text('Không lưu được thay đổi trên máy này.')).to_be_visible()
+    me.evaluate("localStorage.setItem('unrelated','keep'); localStorage.setItem('qngo:plan:v1',JSON.stringify({v:1,tier:'premium'}))")
+    me.get_by_role('button', name='Xóa dữ liệu trên máy này').click()
+    me.get_by_role('button', name='Giữ lại').click()
+    expect(me.locator('h1')).to_have_text('Mai Anh')
+    me.get_by_role('button', name='Xóa dữ liệu trên máy này').click()
+    me.get_by_role('button', name='Xác nhận xóa').click()
+    expect(me.locator('h1')).to_have_text('Bạn ghé Quảng Ngãi')
+    expect(me.locator('.profile-list li')).to_have_count(0)
+    expect(me.get_by_role('link',name='Gói Miễn phí',exact=False)).to_be_visible()
+    expect(me.get_by_role('heading',name='Nhóm Quảng Ngãi GO')).to_be_visible()
+    expect(me.get_by_role('heading',name='Nghe khi mất sóng')).to_be_visible()
+    assert me.evaluate("localStorage.getItem('unrelated')") == 'keep'
+    browser.close()
+    print('PASS: profile, blank name, favorites, reload, tabs, storage errors, cancel/confirm scoped reset')
