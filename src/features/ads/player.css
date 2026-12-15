@@ -1,0 +1,160 @@
+.ad-card {
+  --paper: #fffefa;
+  --edge: rgb(27 67 50 / 12%);
+  position: relative;
+  isolation: isolate;
+  container: advert / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--paper);
+  color: var(--color-leaf-dark);
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  box-shadow: 0 2px 5px -2px rgb(27 67 50 / 8%), 0 12px 32px -8px rgb(27 67 50 / 12%);
+  transition: opacity 240ms, transform 240ms;
+}
+.ad-player { margin: auto; }
+.ad-player:is([data-position=left],[data-position=right]) { position: fixed; z-index: 4; }
+.ad-player[data-position=right] { --paper: #f3faff; }
+.ad-player.ad-leave { opacity: 0; transform: translateY(5px); pointer-events: none; }
+.ad-card[data-position=inline] {
+  --paper: #fff9df;
+  grid-template-columns: min(39%, 352px) minmax(0, 1fr);
+}
+.ad-card[data-position=inline]:has(video) { --paper: #ecf8ff; }
+.ad-player[data-position=inline] { width: min(1104px, 100% - 32px); margin-block: 18px; }
+.ads-preview .ad-player[data-position=inline] { width: 100%; margin-block: 0; }
+.ad-card.promotion.compact { grid-template-columns: min(36%, 210px) minmax(0, 1fr); }
+
+/* A full, sharp poster over its own soft bleed; no second video decoder. */
+.ad-media {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: radial-gradient(ellipse at 10% 100%, var(--butter), transparent 75%), var(--sky);
+}
+.ad-card[data-position=inline] .ad-media { aspect-ratio: 16 / 10; align-self: stretch; min-height: 120px; }
+.ad-media :is(img,video), .ad-bleed { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ad-bleed { background: center / cover no-repeat; filter: blur(14px); transform: scale(1.2); opacity: .7; }
+.ad-media :is(img,video) { object-fit: contain; }
+.promotion .ad-media img { object-fit: cover; }
+.ad-badge {
+  position: absolute;
+  top: clamp(7px, 4cqi, 14px);
+  left: clamp(7px, 4cqi, 14px);
+  max-width: calc(100% - 16px);
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: rgb(255 255 250 / 84%);
+  backdrop-filter: blur(12px);
+  color: var(--color-leaf-dark);
+  font: 700 clamp(10px, 4cqi, 11px)/1.4 var(--heading);
+  box-shadow: 0 1px 5px #143f3014;
+}
+.ad-progress { position: absolute; inset: auto 0 0; height: 2px; background: var(--butter); pointer-events: none; }
+.ad-progress div { height: 100%; background: var(--color-leaf-deep); transform-origin: left; }
+.ad-timed { animation: ad-clock linear both; }
+@keyframes ad-clock { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+
+.ad-copy, .ad-face {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ad-copy { padding: clamp(10px, 7cqi, 18px); }
+.ad-face:empty, .ad-copy:has(.ad-face:empty:only-child) { display: none; }
+/* Media-only creatives need no empty text column. Keep controls in a slim footer. */
+.ad-card[data-position=inline]:has(.ad-face:empty) { grid-template-columns: minmax(0, 1fr); }
+.ad-card[data-position=inline]:has(.ad-face:empty) .ad-media { max-height: 220px; }
+.ad-card .ad-copy:has(.ad-face:empty) { padding: 6px 10px; }
+.ad-copy:has(.ad-face:empty) .ad-actions { position: static; margin: 0; justify-content: center; }
+.ad-copy:has(.ad-face:empty) .ad-close:only-child { margin-left: auto; }
+.ad-copy :is(strong,.ad-description,.ad-category) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ad-copy strong { font: 800 clamp(.875rem, 8cqi, 1.18rem)/1.35 var(--heading); letter-spacing: -.025em; }
+.ad-category { font-size: .68rem; font-weight: 700; color: var(--color-leaf); letter-spacing: .07em; text-transform: uppercase; -webkit-line-clamp: 1; }
+.ad-description { font-size: clamp(.75rem, 6cqi, .875rem); line-height: 1.45; color: var(--color-muted); }
+.ad-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; font-size: .8rem; font-weight: 700; color: var(--color-leaf-deep); }
+.ad-cta svg { width: 16px; height: 16px; flex: none; transition: transform 200ms; }
+.ad-card:is(:hover,:focus-within) .ad-cta svg { transform: translateX(3px); }
+/* Stretch only the link's hit area. Native buttons remain separate, above it. */
+.ad-card a.ad-face::before { content: ''; position: absolute; inset: 0; z-index: 1; }
+.ad-card a.ad-face > * { position: relative; z-index: 1; }
+.ad-card:has(a:focus-visible), .ad-card:focus-visible { outline: 3px solid var(--color-leaf); outline-offset: 3px; }
+.ad-actions { position: relative; z-index: 2; display: flex; align-items: center; gap: 4px; margin-top: 4px; transition: opacity 180ms; pointer-events: none; }
+.ad-count { color: var(--color-muted); font: 600 11px/1 var(--heading); font-variant-numeric: tabular-nums; }
+.ad-card .ad-close { margin-left: auto; }
+.ad-card.ad-player button {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: #ffffffc9;
+  border: 1px solid var(--edge);
+  color: var(--color-leaf-dark);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background 180ms, color 180ms;
+}
+.ad-card.ad-player button.ad-sound { position: absolute; bottom: 9px; right: 8px; backdrop-filter: blur(10px); }
+.ad-card.ad-player button svg { width: 16px; height: 16px; }
+.ad-card button:disabled { opacity: .4; cursor: default; }
+.ad-card.ad-player button:enabled:is(:hover,:focus-visible) { background: var(--color-leaf-deep); color: white; }
+
+@container advert (min-width: 500px) {
+  [data-position=inline] > .ad-copy { padding: 18px clamp(22px, 4cqi, 46px); }
+  .ad-copy strong { font-size: clamp(1.15rem, 2.45cqi, 1.55rem); }
+  .ad-description { font-size: .94rem; }
+  .ad-cta { font-size: .9rem; }
+  .compact .ad-copy { padding-block: 12px; }
+  .compact .ad-copy strong { font-size: 1.07rem; }
+  .compact .ad-description { font-size: .86rem; }
+  .ad-actions { position: absolute; right: 16px; bottom: 14px; }
+  .ad-card.ad-player .ad-actions .ad-close { margin-left: 6px; }
+  [data-position=inline] .ad-copy:has(.ad-actions) { padding-bottom: 56px; }
+  .ad-card .ad-copy:has(.ad-actions) .ad-cta { position: absolute; bottom: 19px; }
+}
+@container advert (max-width: 499px) {
+  [data-position=inline] .ad-copy { padding: 12px clamp(10px, 4cqi, 18px); }
+  [data-position=inline] .ad-copy strong { font-size: 1rem; }
+  [data-position=inline] .ad-description { font-size: .8rem; }
+  .ad-badge { top: 8px; left: 8px; }
+}
+@container advert (max-width: 180px) {
+  .ad-copy { padding: 10px 8px; gap: 4px; }
+  .ad-cta { font-size: .72rem; gap: 3px; }
+  .ad-cta svg { width: 13px; }
+  .ad-count { display: none; }
+  .ad-actions { gap: 2px; }
+  .ad-card.ad-player .ad-actions button { width: 28px; height: 28px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .ad-player:not(:hover,:focus-within) .ad-actions { opacity: .18; }
+}
+@media (hover: none), (pointer: coarse) {
+  .ad-card.ad-player button { width: 42px; height: 42px; }
+  .ad-count { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ad-player .ad-media :is(img,video), .ad-player .ad-face > * { animation: ad-in 360ms cubic-bezier(.22,.7,.25,1); }
+  @keyframes ad-in { from { opacity: .25; transform: scale(.985); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-card, .ad-card .ad-actions, .ad-card .ad-cta svg { transition: none; }
+}

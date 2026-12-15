@@ -1,3 +1,4 @@
+import { useLocale } from '../../lib/locale'
 import { useState } from 'react'
 import {
   arrayUnion,
@@ -11,11 +12,13 @@ import { useRows } from '../../lib/cloud'
 import { db } from '../../lib/firebase'
 
 export function CheckInQueue() {
+  const { t } = useLocale()
+
   const { rows } = useRows('checkins'),
     [msg, status] = useState('')
   return (
     <section>
-      <h3>Xác nhận check-in</h3>
+      <h3>{t("Xác nhận check-in")}</h3>
       {rows
         .filter((r) => r.status === 'pending')
         .map((r) => (
@@ -39,16 +42,16 @@ export function CheckInQueue() {
                   status((e as Error).message)
                 }
               }}
-            >
-              Xác nhận
-            </button>
+            >{t("Xác nhận")}</button>
           </p>
         ))}
-      <p>{msg}</p>
+      <p>{t(msg)}</p>
     </section>
   )
 }
 export function Redeem() {
+  const { t } = useLocale()
+
   const { rows } = useRows('vouchers'),
     [msg, status] = useState('')
   return (
@@ -89,7 +92,7 @@ export function Redeem() {
         }
       }}
     >
-      <h3>Đối chiếu tại quầy</h3>
+      <h3>{t("Đối chiếu tại quầy")}</h3>
       <select aria-label="Voucher" name="voucher">
         {rows.map((r) => (
           <option key={r.id} value={r.id}>
@@ -97,9 +100,9 @@ export function Redeem() {
           </option>
         ))}
       </select>
-      <input required placeholder="Mã trên phiếu QR" name="code" />
-      <button>Ghi nhận đổi phiếu</button>
-      <p role="status">{msg}</p>
+      <input required placeholder={t("Mã trên phiếu QR")} name="code" />
+      <button>{t("Ghi nhận đổi phiếu")}</button>
+      <p role="status">{t(msg)}</p>
     </form>
   )
 }

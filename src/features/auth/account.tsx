@@ -1,3 +1,4 @@
+import { useLocale } from '../../lib/locale'
 import { useEffect, useRef, useState } from 'react'
 import {
   createUserWithEmailAndPassword,
@@ -10,6 +11,8 @@ import { auth } from '../../lib/firebase'
 import { useSession } from '../../lib/session'
 
 export function Account({ label = 'Đăng nhập' }: { label?: string }) {
+  const { t } = useLocale()
+
   const { user, profile, error: profileError } = useSession(),
     dialog = useRef<HTMLDialogElement>(null)
   const [register, mode] = useState(false),
@@ -35,26 +38,24 @@ export function Account({ label = 'Đăng nhập' }: { label?: string }) {
         className="cloud-action"
         onClick={() => dialog.current?.showModal()}
       >
-        {user ? 'Tài khoản' : label}
+        {t(user ? 'Tài khoản' : label)}
       </button>
       <dialog ref={dialog} className="card-details cloud-form">
         <h2>
           {user
-            ? 'Tài khoản của bạn'
+            ? t("Tài khoản của bạn")
             : register
-              ? 'Tạo tài khoản'
-              : 'Đăng nhập Quảng Ngãi GO'}
+              ? t("Tạo tài khoản")
+              : t("Đăng nhập Quảng Ngãi GO")}
         </h2>
         {!auth ? (
-          <p>Đang dùng dữ liệu mẫu. Chưa cấu hình Firebase để đăng nhập.</p>
+          <p>{t("Đang dùng dữ liệu mẫu. Chưa cấu hình Firebase để đăng nhập.")}</p>
         ) : user ? (
           <>
             <p>
-              {user.email} {profile?.locked && '· Tài khoản đã khóa'}
+              {user.email} {profile?.locked && t("· Tài khoản đã khóa")}
             </p>
-            <button onClick={() => submit(() => signOut(auth!))}>
-              Đăng xuất
-            </button>
+            <button onClick={() => submit(() => signOut(auth!))}>{t("Đăng xuất")}</button>
           </>
         ) : (
           <>
@@ -82,9 +83,7 @@ export function Account({ label = 'Đăng nhập' }: { label?: string }) {
                   name="email"
                 />
               </label>
-              <label>
-                Mật khẩu
-                <input
+              <label>{t("Mật khẩu")}<input
                   required
                   minLength={6}
                   type="password"
@@ -93,7 +92,7 @@ export function Account({ label = 'Đăng nhập' }: { label?: string }) {
                 />
               </label>
               <button disabled={busy}>
-                {register ? 'Đăng ký' : 'Đăng nhập'}
+                {register ? t("Đăng ký") : t("Đăng nhập")}
               </button>
             </form>
             <button
@@ -101,16 +100,14 @@ export function Account({ label = 'Đăng nhập' }: { label?: string }) {
               onClick={() =>
                 submit(() => signInWithPopup(auth!, new GoogleAuthProvider()))
               }
-            >
-              Tiếp tục với Google
-            </button>
+            >{t("Tiếp tục với Google")}</button>
             <button onClick={() => mode(!register)}>
-              {register ? 'Đã có tài khoản' : 'Tạo tài khoản mới'}
+              {register ? t("Đã có tài khoản") : t("Tạo tài khoản mới")}
             </button>
           </>
         )}
-        <p role="status">{message || profileError}</p>
-        <button onClick={() => dialog.current?.close()}>Đóng</button>
+        <p role="status">{t(message || profileError || '')}</p>
+        <button onClick={() => dialog.current?.close()}>{t("Đóng")}</button>
       </dialog>
     </>
   )

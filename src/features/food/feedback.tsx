@@ -1,3 +1,4 @@
+import { useLocale } from '../../lib/locale'
 import { useState } from 'react'
 import {
   addDoc,
@@ -34,6 +35,8 @@ async function refreshWebRating(point: string) {
 }
 
 export function ReviewBlock({ id }: { id: string }) {
+  const { t } = useLocale()
+
   const { profile } = useSession(),
     { rows, loading, error } = useRows<
       import('firebase/firestore').DocumentData & { id: string }
@@ -44,49 +47,47 @@ export function ReviewBlock({ id }: { id: string }) {
     [busy, setBusy] = useState(false)
   return (
     <section className="food-panel cloud-form">
-      <h3>Đánh giá Quảng Ngãi GO</h3>
+      <h3>{t("Đánh giá Quảng Ngãi GO")}</h3>
       <p>
         {error
-          ? 'Không tải được đánh giá.'
+          ? t("Không tải được đánh giá.")
           : loading
-            ? 'Đang tải…'
+            ? t("Đang tải…")
             : rows.length
-              ? `${(rows.reduce((n, r) => n + r.stars, 0) / rows.length).toFixed(1)} ★ · ${rows.length} đánh giá`
-              : 'Chưa có đánh giá cộng đồng.'}
+              ? t("{} ★ · {} đánh giá", (rows.reduce((n, r) => n + r.stars, 0) / rows.length).toFixed(1), rows.length)
+              : t("Chưa có đánh giá cộng đồng.")}
       </p>
       {rows.map((r) => (
         <article key={r.id}>
           <b>
             {r.author} · {r.stars} ★
           </b>{' '}
-          {r.checkedIn && '✓ Đã check-in'}
+          {r.checkedIn && t("✓ Đã check-in")}
           <p>{r.comment}</p>
           {r.photo && (
             <img
               width="120"
               loading="lazy"
               src={r.photo}
-              alt="Ảnh trải nghiệm"
+              alt={t("Ảnh trải nghiệm")}
             />
           )}
         </article>
       ))}
       {!profile ? (
         <>
-          <p>Đăng nhập để viết đánh giá và chia sẻ ảnh trải nghiệm thực tế</p>
-          <Account label="Đăng nhập ngay" />
+          <p>{t("Đăng nhập để viết đánh giá và chia sẻ ảnh trải nghiệm thực tế")}</p>
+          <Account label={t("Đăng nhập ngay")} />
         </>
       ) : profile.locked ? (
-        <p>Tài khoản đã khóa.</p>
+        <p>{t("Tài khoản đã khóa.")}</p>
       ) : mine && !edit ? (
         <>
-          <button disabled={busy} onClick={() => setEdit(true)}>
-            Sửa đánh giá
-          </button>
+          <button disabled={busy} onClick={() => setEdit(true)}>{t("Sửa đánh giá")}</button>
           <button
             disabled={busy}
             onClick={async () => {
-              if (!confirm('Xóa đánh giá của bạn?')) return
+              if (!confirm(t("Xóa đánh giá của bạn?"))) return
               try {
                 await deleteDoc(doc(db!, 'reviews', mine.id))
                 await refreshWebRating(id)
@@ -94,9 +95,7 @@ export function ReviewBlock({ id }: { id: string }) {
                 status('Không xóa được đánh giá.')
               }
             }}
-          >
-            Xóa đánh giá
-          </button>
+          >{t("Xóa đánh giá")}</button>
         </>
       ) : (
         <form
@@ -129,43 +128,39 @@ export function ReviewBlock({ id }: { id: string }) {
             }
           }}
         >
-          <label>
-            Điểm sao
-            <select name="stars" defaultValue={mine?.stars ?? 5}>
+          <label>{t("Điểm sao")}<select name="stars" defaultValue={mine?.stars ?? 5}>
               {[1, 2, 3, 4, 5].map((n) => (
                 <option key={n}>{n}</option>
               ))}
             </select>
           </label>
-          <label>
-            Nhận xét
-            <textarea
+          <label>{t("Nhận xét")}<textarea
               name="comment"
               maxLength={1000}
               defaultValue={mine?.comment}
             />
           </label>
-          <label>
-            Ảnh trải nghiệm
-            <input
+          <label>{t("Ảnh trải nghiệm")}<input
               type="file"
               name="photo"
               accept="image/png,image/webp,image/jpeg"
             />
           </label>
-          <button disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu đánh giá'}</button>
+          <button disabled={busy}>{busy ? t("Đang lưu…") : t("Lưu đánh giá")}</button>
         </form>
       )}
-      <p role="status">{msg}</p>
+      <p role="status">{t(msg)}</p>
     </section>
   )
 }
 export function ReportWrongInfo({ id }: { id: string }) {
+  const { t } = useLocale()
+
   const { profile } = useSession(),
     [msg, status] = useState('')
   return (
     <details className="cloud-form">
-      <summary>Báo thông tin sai</summary>
+      <summary>{t("Báo thông tin sai")}</summary>
       {profile && !profile.locked ? (
         <form
           onSubmit={async (e) => {
@@ -189,17 +184,17 @@ export function ReportWrongInfo({ id }: { id: string }) {
           }}
         >
           <textarea
-            aria-label="Thông tin cần sửa"
+            aria-label={t("Thông tin cần sửa")}
             required
             maxLength={500}
             name="note"
           />
-          <button>Gửi báo cáo</button>
+          <button>{t("Gửi báo cáo")}</button>
         </form>
       ) : (
-        <Account label="Đăng nhập để báo sai" />
+        <Account label={t("Đăng nhập để báo sai")} />
       )}
-      <p role="status">{msg}</p>
+      <p role="status">{t(msg)}</p>
     </details>
   )
 }

@@ -1,3 +1,4 @@
+import { useLocale } from '../../lib/locale'
 import { useState } from 'react'
 import { doc, writeBatch, deleteDoc, type DocumentData } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
@@ -12,8 +13,9 @@ import { dishKinds } from '../../data/eateries'
 
 const templates: Record<string, DocumentData> = {
   places: {
-    ...destinations[0],
+    ...Object.fromEntries(Object.entries(destinations[0]).filter(([key]) => key !== 'cues' && key !== 'sources')),
     audioUrl: destinations[0].audioUrl ?? '',
+    transcriptEn: '',
     formerNames: destinations[0].formerNames ?? [],
   },
   eateries: {
@@ -50,10 +52,8 @@ const labels: Record<string, string> = {
   imageUrl: 'Ảnh',
   audioUrl: 'File thuyết minh',
   coverUrl: 'Ảnh bìa',
-  atSec: 'Mốc (giây)',
-  cues: 'Ảnh theo đoạn',
-  sources: 'Nguồn thông tin',
   transcript: 'Bản chữ',
+  transcriptEn: 'English Narration',
   formerNames: 'Tên địa danh cũ',
   mountainPass: 'Đường đèo',
   title: 'Tiêu đề',
@@ -70,16 +70,16 @@ const labels: Record<string, string> = {
 }
 const examples: Record<string, unknown> = {
   menu: { id: 'mon', name: '', priceVnd: 0 },
-  cues: { atSec: 0, caption: '', imageUrl: '' },
-  sources: { kind: 'official', label: '', url: '', note: '' },
   formerNames: '',
   tags: '',
   days: itineraries[0].days[0],
   stops: itineraries[0].days[0].stops[0],
 }
 function StopPicker({stop,change}:{stop:DocumentData;change:(next:unknown)=>void}){
+  const { t } = useLocale()
+
   const places=useRows('places'),food=useRows('eateries')
-  return <select aria-label="Chọn điểm dừng" value={`${stop.route}:${stop.id}`} onChange={e=>{const [route,id]=e.target.value.split(':');change({...stop,id,route})}}>{[...places.rows.map(r=>({key:`diem-den:${r.id}`,name:r.name})),...food.rows.map(r=>({key:`an-gi:${r.id}`,name:r.name}))].map(r=><option key={r.key} value={r.key}>{r.name}</option>)}</select>
+  return <select aria-label={t("Chọn điểm dừng")} value={`${stop.route}:${stop.id}`} onChange={e=>{const [route,id]=e.target.value.split(':');change({...stop,id,route})}}>{[...places.rows.map(r=>({key:`diem-den:${r.id}`,name:r.name})),...food.rows.map(r=>({key:`an-gi:${r.id}`,name:r.name}))].map(r=><option key={r.key} value={r.key}>{r.name}</option>)}</select>
 }
 function Field({
   k,
@@ -92,12 +92,14 @@ function Field({
   change: (v: unknown) => void
   table: string
 }) {
+  const { t } = useLocale()
+
   const [message, status] = useState('')
   const title = labels[k] ?? k
   if (k === 'adminUnitId')
     return (
       <label>
-        {title}
+        {t(title)}
         <select value={String(v)} onChange={(e) => change(e.target.value)}>
           {adminUnits.map((u) => (
             <option key={u.code} value={u.code}>
@@ -118,7 +120,7 @@ function Field({
   if (choices)
     return (
       <label>
-        {title}
+        {t(title)}
         <select value={String(v)} onChange={(e) => change(e.target.value)}>
           {choices.map((x) => (
             <option key={x}>{x}</option>
@@ -134,13 +136,13 @@ function Field({
           checked={v}
           onChange={(e) => change(e.target.checked)}
         />{' '}
-        {title}
+        {t(title)}
       </label>
     )
   if (Array.isArray(v))
     return (
       <fieldset>
-        <legend>{title}</legend>
+        <legend>{t(title)}</legend>
         {v.map((item, i) => (
           <div key={i}>
             <Field
@@ -153,8 +155,7 @@ function Field({
               <button
                 type="button"
                 onClick={() => change(v.filter((_, j) => j !== i))}
-              >
-                Bỏ dòng {i + 1}
+              >{t("Bỏ dòng")} {i + 1}
               </button>
             )}
           </div>
@@ -165,16 +166,14 @@ function Field({
             onClick={() =>
               change([...v, structuredClone(examples[k] ?? v[0] ?? '')])
             }
-          >
-            + Thêm dòng
-          </button>
+          >{t("+ Thêm dòng")}</button>
         )}
       </fieldset>
     )
   if (v && typeof v === 'object')
     return (
       <fieldset>
-        <legend>{title}</legend>
+        <legend>{t(title)}</legend>
         {'route' in v && 'id' in v && <StopPicker stop={v} change={change}/>}
         {Object.entries(v).filter(([key])=>!('route' in v && ['route','id'].includes(key))).map(([key, val]) => (
           <Field
@@ -193,8 +192,8 @@ function Field({
     media = ['audioUrl', 'coverUrl', 'imageUrl'].includes(k)
   return (
     <label>
-      {title}
-      {['body', 'transcript', 'blurb', 'activity'].includes(k) ? (
+      {t(title)}
+      {['body', 'transcript', 'transcriptEn', 'blurb', 'activity'].includes(k) ? (
         <textarea
           value={String(v ?? '')}
           onChange={(e) => change(e.target.value)}
@@ -225,7 +224,7 @@ function Field({
       )}{' '}
       {media && (
         <input
-          aria-label={`Tải ${title}`}
+          aria-label={t("Tải {}", title)}
           type="file"
           accept={k === 'audioUrl' ? 'audio/*' : 'image/*'}
           onChange={async (e) => {
@@ -241,11 +240,13 @@ function Field({
           }}
         />
       )}{' '}
-      {message}
+      {t(message)}
     </label>
   )
 }
 export function Editor({ table, initial }: { table: string; initial?:DocumentData }) {
+  const { t } = useLocale()
+
   const { rows, error } = useRows(table),
     [draft, set] = useState<DocumentData | null>(()=>initial?{...templates[table],...initial}:null),
     [msg, status] = useState('')
@@ -299,10 +300,6 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
         (!Number.isInteger(d.quantity) || d.quantity < 0 || !d.expires)
       )
         throw Error('Kiểm tra số lượng và hạn dùng.')
-      if (table === 'places')
-        d.cues.sort(
-          (a: { atSec: number }, b: { atSec: number }) => a.atSec - b.atSec,
-        )
       if (!(d.name || d.title)?.trim()) throw Error('Cần tên hoặc tiêu đề.')
       const batch=writeBatch(db)
       if (table === 'vouchers') {
@@ -318,26 +315,24 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
   }
   return (
     <section className="cloud-form">
-      <button onClick={() => open()}>+ Thêm mới</button>
-      <p role="status">{error || msg}</p>
+      <button onClick={() => open()}>{t("+ Thêm mới")}</button>
+      <p role="status">{t(error || msg)}</p>
       {rows.map((r) => (
         <div className="admin-row" key={r.id}>
           <span>
-            {r.name || r.title || r.id} · {r.visible ? 'Hiện' : 'Ẩn'}
+            {r.name || r.title || r.id} · {r.visible ? t("Hiện") : t("Ẩn")}
           </span>
-          <button onClick={() => open(r)}>Sửa</button>
+          <button onClick={() => open(r)}>{t("Sửa")}</button>
           <button
             onClick={async () => {
-              if (confirm('Xóa bản ghi này?'))
+              if (confirm(t("Xóa bản ghi này?")))
                 try {
                   await deleteDoc(doc(db!, table, r.id))
                 } catch (e) {
                   status((e as Error).message)
                 }
             }}
-          >
-            Xóa
-          </button>
+          >{t("Xóa")}</button>
         </div>
       ))}
       {draft && (
@@ -347,9 +342,9 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
             void save()
           }}
         >
-          <h3>Biên tập · {draft.name || draft.title}</h3>
+          <h3>{t("Biên tập ·")} {draft.name || draft.title}</h3>
           {Object.entries(draft)
-            .filter(([k]) => k !== 'id')
+            .filter(([k]) => k !== 'id' && !(table === 'places' && (k === 'cues' || k === 'sources')))
             .map(([k, v]) => (
               <Field
                 key={k}
@@ -359,10 +354,8 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
                 change={(val) => set((prev) => ({ ...prev, [k]: val }))}
               />
             ))}
-          <button>Lưu thay đổi</button>
-          <button type="button" onClick={() => set(null)}>
-            Hủy
-          </button>
+          <button>{t("Lưu thay đổi")}</button>
+          <button type="button" onClick={() => set(null)}>{t("Hủy")}</button>
         </form>
       )}
     </section>

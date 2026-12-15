@@ -15,6 +15,89 @@ service cloud.firestore {
    allow read: if catalog in ['places','eateries','alerts','siteConfig','itineraries','vouchers'];
    allow write: if catalog in ['places','eateries','alerts','siteConfig','itineraries','vouchers','voucherCodes'] && admin();
   }
+  match /travel_blogs/{id} {
+   function block(b) {
+    return b.keys().hasOnly(['id','type','textVi','textEn','url','captionVi','captionEn','width','font','size','align','color','bold','italic','underline'])
+     && b.id.matches('^.{1,128}$')
+     && b.type in ['text','heading','quote','bullet','image','video']
+     && b.textVi.matches('(?s).*') && b.textVi.size() <= 5000 && b.textEn.matches('(?s).*') && b.textEn.size() <= 5000
+     && b.captionVi.matches('(?s)^.{0,240}$') && b.captionEn.matches('(?s)^.{0,240}$')
+     && b.url.matches('.*') && b.url.size() <= 2048
+     && (b.type in ['image','video'] ? b.url.matches('^https://[^ /]+/?.*$') : b.textVi.size() + b.textEn.size() > 0)
+     && b.width in ['compact','wide','full'] && b.font in ['sans','serif','display','mono']
+     && b.size in ['small','normal','large','xlarge'] && b.align in ['left','center','right','justify']
+     && b.color in ['leaf','ink','sea'] && b.bold is bool && b.italic is bool && b.underline is bool;
+   }
+   function at(list, i, key) { return list.size() <= i || getAfter(/databases/$(database)/documents/travel_blogs/$(id)/blocks/$(key)).data.content == list[i]; }
+   function content(d) {
+    let blocks = d.contentBlocks;
+    return d.keys().hasOnly(['id','status','authorName','authorUid','authorEmail','titleVi','titleEn','summaryVi','summaryEn','region','contentBlocks','adminNote','createdAt','updatedAt','approvedAt'])
+     && d.id == id && d.authorName is string && d.authorName.size() > 0 && d.authorName.size() <= 100
+     && d.authorUid is string && d.authorEmail == null && d.adminNote == ''
+     && d.titleVi is string && d.titleEn is string && d.titleVi.size() <= 140 && d.titleEn.size() <= 140 && d.titleVi.size() + d.titleEn.size() > 0
+     && d.summaryVi is string && d.summaryEn is string && d.summaryVi.size() <= 400 && d.summaryEn.size() <= 400 && d.summaryVi.size() + d.summaryEn.size() > 0
+     && d.region in ['bien-dao','dong-bang-do-thi','nui-rung','am-thuc']
+     && blocks is list && blocks.size() > 0 && blocks.size() <= 8
+     && at(blocks,0,'0') && at(blocks,1,'1') && at(blocks,2,'2') && at(blocks,3,'3')
+     && at(blocks,4,'4') && at(blocks,5,'5') && at(blocks,6,'6') && at(blocks,7,'7');
+   }
+   allow get: if (resource != null && (resource.data.status == 'approved' || self(resource.data.authorUid) || admin()))
+     || (resource == null && active());
+   allow list: if resource.data.status == 'approved' || (active() && self(resource.data.authorUid)) || admin();
+   allow create: if active() && content(request.resource.data) && self(request.resource.data.authorUid)
+     && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time
+     && request.resource.data.updatedAt == request.time && request.resource.data.approvedAt == null;
+   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt','approvedAt'])
+     && request.resource.data.status in ['pending','approved','rejected'] && request.resource.data.updatedAt == request.time
+     && (request.resource.data.status == 'approved' ? request.resource.data.approvedAt == request.time : request.resource.data.approvedAt == null)
+     && (request.resource.data.status != 'rejected' || getAfter(/databases/$(database)/documents/travel_blogs/$(id)/private/review).data.adminNote.size() > 0);
+   allow delete: if admin();
+   match /blocks/{index} {
+    allow create: if active() && index in ['0','1','2','3','4','5','6','7']
+      && request.resource.data.keys().hasOnly(['content']) && block(request.resource.data.content)
+      && self(getAfter(/databases/$(database)/documents/travel_blogs/$(id)).data.authorUid)
+      && getAfter(/databases/$(database)/documents/travel_blogs/$(id)).data.createdAt == request.time;
+    allow delete: if admin();
+   }
+   match /private/review {
+    function owner() { return self(get(/databases/$(database)/documents/travel_blogs/$(id)).data.authorUid); }
+    allow read: if admin() || owner();
+    allow create: if active() && self(getAfter(/databases/$(database)/documents/travel_blogs/$(id)).data.authorUid)
+      && request.resource.data.keys().hasOnly(['authorEmail','adminNote']) && request.resource.data.adminNote == ''
+      && request.resource.data.authorEmail == request.auth.token.email;
+    allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['adminNote'])
+      && request.resource.data.adminNote is string && request.resource.data.adminNote.size() <= 500;
+    allow delete: if admin();
+   }
+  }
+  match /settings/ads_config {
+   function validAds() {
+    let d = request.resource.data;
+    return d.keys().hasOnly(['enabled','loop','showControls','placement','width','topOffset','offsetX','items'])
+      && d.enabled is bool && d.loop is bool && d.showControls is bool
+      && d.placement in ['both','left','right','inline']
+      && d.width is int && d.width >= 120 && d.width <= 480
+      && d.topOffset is int && d.topOffset >= 0 && d.topOffset <= 600
+      && d.offsetX is int && d.offsetX >= 0 && d.offsetX <= 240
+      && d.items is list && d.items.size() <= 100;
+   }
+   allow get: if true;
+   allow create, update: if admin() && validAds();
+  }
+  match /ferry_schedules/{id} {
+   function validFerry() {
+    let d = request.resource.data;
+    let timePattern = '^([01][0-9]|2[0-3]):[0-5][0-9]$';
+    return d.keys().hasOnly(['serviceDate','route','departureTime','arrivalTime','vesselName','ticketPrice','status','note','window','updatedAt'])
+      && d.serviceDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && d.route in ['saky-lyson','lyson-saky','daolon-daobe']
+      && d.departureTime.matches(timePattern) && d.arrivalTime.matches(timePattern) && d.arrivalTime > d.departureTime
+      && d.vesselName is string && d.vesselName.size()>0 && d.vesselName.size()<=100 && d.ticketPrice is string && d.ticketPrice.size()>0 && d.ticketPrice.size()<=80
+      && d.status in ['scheduled','delayed','cancelled'] && d.note is string && d.note.size()<=250 && d.window is bool && (!d.window || d.route=='daolon-daobe') && d.updatedAt==request.time;
+   }
+   allow read: if true;
+   allow create, update: if admin() && validFerry();
+   allow delete: if admin();
+  }
   match /voucherCodes/{id} {
    allow get: if admin() || (get(/databases/$(database)/documents/vouchers/$(id)).data.visible && (!get(/databases/$(database)/documents/vouchers/$(id)).data.premium || paid()));
   }
@@ -38,7 +121,7 @@ service cloud.firestore {
     return d.keys().hasOnly(['name','dayCount','tags','budget','source','updatedAt','days','costs'])
       && d.name is string && d.name.size() > 0 && d.name.size() <= 160
       && d.dayCount is int && d.dayCount == d.days.size() && d.tags is list
-      && d.budget in [1,2,3] && d.source in ['manual','template','gemini']
+      && d.budget in [1,2,3] && d.source in ['manual','template','gemini','groq','weather']
       && d.updatedAt is string && d.costs is map;
    }
    allow create,update: if self(uid) && active() && request.resource.data.days is list

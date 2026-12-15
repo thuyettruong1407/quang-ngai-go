@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useLocale } from '../../lib/locale'
 import { arrayRemove, arrayUnion, doc, runTransaction, writeBatch } from 'firebase/firestore'
 import type { Itinerary } from '../../data/itineraries'
 import { db } from '../../lib/firebase'
@@ -48,6 +49,7 @@ export function useNotebook(
   choices: Trip[],
   notify: Notify,
 ) {
+  const { lang } = useLocale()
   const key = `qngo:trip:v2:${uid ?? 'guest'}`
   const { rows, error } = useRows(uid ? `users/${uid}/notebooks` : '')
   const [local, setLocal] = useState(() => restore(read(key)))
@@ -74,7 +76,9 @@ export function useNotebook(
     const target = cloud ? ` và bản lưu “${cloud.name}” trong tài khoản` : ''
     if (
       !window.confirm(
-        `Xóa lịch trình “${trip.name}” trên máy${target}? Toàn bộ hoạt động và chi phí sẽ bị xóa. Không thể hoàn tác.`,
+        lang === 'en'
+          ? `Delete “${trip.name}” on this device${cloud ? ` and “${cloud.name}” in your account` : ''}? All activities and expenses will be permanently deleted.`
+          : `Xóa lịch trình “${trip.name}” trên máy${target}? Toàn bộ hoạt động và chi phí sẽ bị xóa. Không thể hoàn tác.`,
       )
     ) {
       return notify('Đã hủy xóa và giữ nguyên lịch trình.')

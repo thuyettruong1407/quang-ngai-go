@@ -1,3 +1,4 @@
+import { useLocale } from '../../lib/locale'
 import { CheckInQueue, Redeem } from './operations'
 import { useEffect, useState } from 'react'
 import {
@@ -12,6 +13,9 @@ import { useSession } from '../../lib/session'
 import { useRows } from '../../lib/cloud'
 import { seedInitialDataToFirestore } from '../../lib/seed-firestore'
 import { Editor } from './editor'
+import { FerryAdmin } from '../ferry/ferry-admin'
+import { AdsAdmin } from '../ads/AdsAdmin'
+import { BlogAdmin } from '../blog/BlogAdmin'
 import { Account } from '../auth/account'
 
 const tabs = [
@@ -21,8 +25,13 @@ const tabs = [
   'Lịch trình & cảnh báo',
   'Voucher',
   'Người dùng & kiểm duyệt',
+  'Quản lý Lịch tàu',
+  'Quản lý Quảng cáo',
+  'Duyệt Blog Du lịch',
 ]
 function Overview() {
+  const { t } = useLocale()
+
   const [now, clock] = useState(Date.now)
   useEffect(() => {
     const t = setInterval(() => clock(Date.now()), 60000)
@@ -57,11 +66,11 @@ function Overview() {
         ].map(([label, n]) => (
           <article key={label}>
             <strong>{n}</strong>
-            <span>{label}</span>
+            <span>{t(String(label))}</span>
           </article>
         ))}
       </div>
-      <h3>Phân bổ điểm theo vùng</h3>
+      <h3>{t("Phân bổ điểm theo vùng")}</h3>
       {['bien-dao', 'dong-bang-do-thi', 'nui-rung'].map((region) => {
         const all = [...places.rows, ...partners.rows],
           n = all.filter((p) => p.region === region).length
@@ -75,6 +84,8 @@ function Overview() {
   )
 }
 function Moderation() {
+  const { t } = useLocale()
+
   const places=useRows('places'),eateries=useRows('eateries'),[point,setPoint]=useState('')
   const partner=eateries.rows.find(r=>r.id===point), selected=partner??places.rows.find(r=>r.id===point)
   const users = useRows('users'),
@@ -93,8 +104,8 @@ function Moderation() {
   }
   return (
     <div className="cloud-form">
-      <p role="status">{msg}</p>
-      <h3>Yêu cầu kích hoạt</h3>
+      <p role="status">{t(msg)}</p>
+      <h3>{t("Yêu cầu kích hoạt")}</h3>
       {requests.rows
         .filter((r) => r.status === 'pending')
         .map((r) => (
@@ -118,17 +129,15 @@ function Moderation() {
                   }),
                 )
               }
-            >
-              Đã đối soát · Duyệt
-            </button>
+            >{t("Đã đối soát · Duyệt")}</button>
           </p>
         ))}
-      <h3>Tài khoản</h3>
+      <h3>{t("Tài khoản")}</h3>
       {users.rows.map((u) => (
         <div className="admin-row" key={u.id}>
           {u.email} · {u.plan}{' '}
           <select
-            aria-label="Đổi gói"
+            aria-label={t("Đổi gói")}
             value={u.plan}
             onChange={(e) => {
               const plan = e.target.value
@@ -159,11 +168,11 @@ function Moderation() {
                   )
                 }
               >
-                {u.locked ? 'Mở khóa' : 'Khóa'}
+                {u.locked ? t("Mở khóa") : t("Khóa")}
               </button>
               <button
                 onClick={() => {
-                  if (confirm(`Đổi vai trò ${u.email}?`))
+                  if (confirm(t("Đổi vai trò {}?", u.email)))
                     void act(() =>
                       updateDoc(doc(db!, 'users', u.id), {
                         role: u.role === 'admin' ? 'user' : 'admin',
@@ -171,31 +180,29 @@ function Moderation() {
                     )
                 }}
               >
-                {u.role === 'admin' ? 'Hạ quyền' : 'Cấp admin'}
+                {u.role === 'admin' ? t("Hạ quyền") : t("Cấp admin")}
               </button>
             </>
           )}
         </div>
       ))}
-      <h3>Đánh giá</h3>
+      <h3>{t("Đánh giá")}</h3>
       {reviews.rows.map((r) => (
         <p key={r.id}>
           {r.author}: {r.comment}{' '}
           <button
             onClick={() => {
-              if (confirm('Xóa đánh giá?'))
+              if (confirm(t("Xóa đánh giá?")))
                 void act(() => deleteDoc(doc(db!, 'reviews', r.id)))
             }}
-          >
-            Xóa
-          </button>
+          >{t("Xóa")}</button>
         </p>
       ))}
-      <h3>Báo thông tin sai</h3>
+      <h3>{t("Báo thông tin sai")}</h3>
       {reports.rows.map((r) => (
         <p key={r.id}>
           {r.point}: {r.note} · {r.status}{' '}
-          <button onClick={()=>setPoint(r.point)}>Sửa điểm này</button>
+          <button onClick={()=>setPoint(r.point)}>{t("Sửa điểm này")}</button>
           <button
             disabled={r.status === 'resolved'}
             onClick={() =>
@@ -203,43 +210,43 @@ function Moderation() {
                 updateDoc(doc(db!, 'reports', r.id), { status: 'resolved' }),
               )
             }
-          >
-            Đã xử lý
-          </button>
+          >{t("Đã xử lý")}</button>
         </p>
       ))}
       <CheckInQueue />
       {selected&&<Editor key={selected.id} table={partner?'eateries':'places'} initial={selected}/>}
-      <h3>Banner trang chủ</h3>
+      <h3>{t("Banner trang chủ")}</h3>
       <Editor table="siteConfig" />
     </div>
   )
 }
 export default function Dashboard() {
+  const { t } = useLocale()
+
   const { profile, loading } = useSession(),
     [tab, set] = useState(0),
     [msg, status] = useState('')
-  if (loading) return <p>Đang kiểm tra quyền…</p>
+  if (loading) return <p>{t("Đang kiểm tra quyền…")}</p>
   if (!profile || profile.role !== 'admin' || profile.locked)
     return (
       <section className="container food-panel">
-        <h1>Không có quyền quản trị</h1>
+        <h1>{t("Không có quyền quản trị")}</h1>
         <Account />
       </section>
     )
   return (
     <section className="container admin-layout">
-      <nav aria-label="Quản trị">
+      <nav aria-label={t("Quản trị")}>
         <small>QUẢNG NGÃI GO</small>
-        <h1>Sổ điều hành</h1>
-        {tabs.map((t, i) => (
-          <button key={t} aria-pressed={tab === i} onClick={() => set(i)}>
-            {i + 1}. {t}
+        <h1>{t("Sổ điều hành")}</h1>
+        {tabs.map((tabName, i) => (
+          <button key={tabName} aria-pressed={tab === i} onClick={() => set(i)}>
+            {i + 1}. {t(tabName)}
           </button>
         ))}
       </nav>
       <main>
-        <h2>{tabs[tab]}</h2>
+        <h2>{t(tabs[tab])}</h2>
         {tab === 0 ? (
           <>
             <Overview />
@@ -253,17 +260,15 @@ export default function Dashboard() {
                   status((e as Error).message)
                 }
               }}
-            >
-              Đẩy dữ liệu mẫu lên Firebase
-            </button>
-            <p>{msg}</p>
+            >{t("Đẩy dữ liệu mẫu lên Firebase")}</button>
+            <p>{t(msg)}</p>
           </>
-        ) : tab === 5 ? (
+        ) : tab === 8 ? <BlogAdmin/> : tab === 7 ? <AdsAdmin/> : tab === 6 ? <FerryAdmin/> : tab === 5 ? (
           <Moderation />
         ) : tab === 3 ? (
           <>
             <Editor table="itineraries" />
-            <h2>Cảnh báo vùng</h2>
+            <h2>{t("Cảnh báo vùng")}</h2>
             <Editor table="alerts" />
           </>
         ) : (

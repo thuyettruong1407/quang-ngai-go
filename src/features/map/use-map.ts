@@ -1,108 +1,74 @@
 import { useEffect, useRef, useState } from 'react'
-import L from 'leaflet'
-import 'leaflet/dist/leaflet.css'
+import mb, { type Map as GLMap, type GeolocateControl } from 'mapbox-gl'
+import 'mapbox-gl/dist/mapbox-gl.css'
 import './base.css'
-import { center } from '../../lib/coordinates'
+import { point, type Point } from '../../lib/coordinates'
 
-const osm = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
-const esri = 'Tiles &copy; <a href="https://www.esri.com/">Esri</a> &mdash; Sources: Esri, HERE, Garmin, OpenStreetMap contributors, and the GIS user community'
-export type Style = 'light' | 'satellite'
-type Status = 'loading' | 'ready' | 'fallback' | 'error'
-
-function tiles(style: Style, backup: boolean) {
-  const options = { maxZoom: 19, updateWhenIdle: true }
-  if (backup) return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { ...options, attribution: osm })
-  if (style === 'satellite') return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    // Esri returns a no-data image at z19 in central Quảng Ngãi.
-    ...options, maxNativeZoom: 18, attribution: 'Tiles © Esri',
-  })
-  // The old CARTO endpoint returned watermark PNGs with HTTP 200 on some ISP/cache
-  // routes; successful responses must not be confused with usable map imagery.
-  return L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-    ...options, attribution: esri,
-  })
-}
+export const origin: Point = [108.8045, 15.1205]
+export const lngLat = ([lat, lng]: Point): Point => [lng, lat]
+const styles = { flat: 'streets-v12', terrain: 'standard', traffic: 'streets-v12' } as const
+export type Mode = keyof typeof styles
+type Status = 'loading' | 'ready' | 'token' | 'auth' | 'error'
+const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim()
 
 export function useMap() {
   const canvas = useRef<HTMLDivElement>(null)
-  const map = useRef<L.Map | null>(null)
-  const [style, setStyle] = useState<Style>('light')
-  const [status, setStatus] = useState<Status>('loading')
+  const [map, setMap] = useState<GLMap | null>(null)
+  const [mode, setMode] = useState<Mode>('flat')
+  const [status, setStatus] = useState<Status>(token?.startsWith('pk.') ? 'loading' : 'token')
   const [attempt, setAttempt] = useState(0)
+  const [position, setPosition] = useState<Point>()
+  const [message, setMessage] = useState('')
+  const geo = useRef<GeolocateControl | null>(null)
 
   useEffect(() => {
-    const element = canvas.current!
-    const instance = L.map(element, { scrollWheelZoom: true, zoomControl: false, minZoom: 2, maxZoom: 19 }).setView(center, 8)
-    map.current = instance
-    L.control.zoom({ position: 'bottomleft', zoomInTitle: 'Phóng to', zoomOutTitle: 'Thu nhỏ' }).addTo(instance)
-    let frame = 0
-    function resize() {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => {
-        if (element.clientWidth && element.clientHeight) instance.invalidateSize({ animate: false, debounceMoveend: true })
-      })
-    }
-    resize()
-    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null
-    observer?.observe(element)
-    window.addEventListener('resize', resize)
-    window.addEventListener('pageshow', resize)
-    document.addEventListener('visibilitychange', resize)
-    return () => {
-      observer?.disconnect()
-      window.removeEventListener('resize', resize)
-      window.removeEventListener('pageshow', resize)
-      document.removeEventListener('visibilitychange', resize)
-      cancelAnimationFrame(frame)
-      map.current = null
-      instance.remove()
-    }
-  }, [])
+    if (!token?.startsWith('pk.') || !canvas.current) return
+    const el = canvas.current
+    let instance: GLMap
+    try {
+      instance = new mb.Map({ container: el, accessToken: token, center: origin, zoom: 12, style: { version: 8, sources: {}, layers: [] } })
+    } catch { queueMicrotask(() => setStatus('error')); return }
+    const frame = requestAnimationFrame(() => setMap(instance))
+    instance.on('error', ({ error }) => {
+      const code = (error as Error & { status?: number }).status
+      if (code === 401 || code === 403) setStatus('auth')
+      else if (!instance.isStyleLoaded()) setStatus(s => s === 'auth' ? s : 'error')
+    })
+    instance.addControl(new mb.NavigationControl({ visualizePitch: true }), 'top-right')
+    instance.addControl(new mb.FullscreenControl({ container: el.parentElement! }), 'top-right')
+    const control = new mb.GeolocateControl({ trackUserLocation: true, positionOptions: { enableHighAccuracy: true } })
+    geo.current = control
+    control.on('geolocate', ({ coords }: GeolocationPosition) => {
+      setPosition(point(coords.latitude, coords.longitude)); setMessage('Đã xác định vị trí của bạn.')
+    })
+    control.on('error', ({ code }: GeolocationPositionError) => setMessage(code === 1 ? 'Quyền vị trí bị từ chối. Bạn vẫn có thể khám phá bản đồ.' : 'Không xác định được vị trí. Hãy kiểm tra GPS.'))
+    instance.addControl(control, 'top-right')
+    const observer = new ResizeObserver(() => instance.resize())
+    observer.observe(el)
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); geo.current = null; instance.remove(); setMap(null) }
+  }, [attempt])
 
   useEffect(() => {
-    const instance = map.current!
-    let layer: L.TileLayer | undefined
-    let timer: number | undefined
-    function clear() {
-      window.clearTimeout(timer)
-      // Leaflet uses its remove event to detach the map's move/zoom listeners.
-      layer?.remove().off()
-    }
-    function start(backup = false) {
-      clear()
-      if (!navigator.onLine) { setStatus('error'); return }
-      let errors = 0, loaded = 0
-      const next = tiles(style, backup)
-      layer = next
-      function fail() {
-        window.clearTimeout(timer)
-        if (!backup) start(true)
-        else setStatus('error')
+    if (!map) return
+    function loaded() {
+      if (!map) return
+      if (mode === 'terrain') {
+        map.addSource('mapbox-dem', { type: 'raster-dem', url: 'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize: 512, maxzoom: 14 })
+        map.setTerrain({ source: 'mapbox-dem', exaggeration: 1.5 })
+        map.setConfigProperty('basemap', 'show3dObjects', true)
+      } else {
+        map.setTerrain(null)
+        if (mode === 'traffic') {
+          map.addSource('live-traffic', { type: 'vector', url: 'mapbox://mapbox.mapbox-traffic-v1' })
+          map.addLayer({ id: 'live-congestion', type: 'line', source: 'live-traffic', 'source-layer': 'traffic', filter: ['in', ['get', 'congestion'], ['literal', ['low','moderate','heavy','severe']]], paint: { 'line-width': 3, 'line-color': ['match', ['get', 'congestion'], 'low', '#12824c', 'moderate', '#eab308', 'heavy', '#ea7414', '#ac182c'] } })
+        }
       }
-      next.on('loading', () => {
-        errors = loaded = 0
-        setStatus('loading')
-        window.clearTimeout(timer)
-        timer = window.setTimeout(fail, 10000)
-      }).on('tileload', () => { loaded++ })
-        .on('tileerror', () => { if (++errors === 3) fail() })
-        .on('load', () => {
-          window.clearTimeout(timer)
-          if (!loaded || errors >= 3) fail()
-          else setStatus(backup ? 'fallback' : 'ready')
-        }).addTo(instance)
+      map.easeTo({ pitch: mode === 'terrain' ? 60 : 0, bearing: mode === 'terrain' ? -17.6 : 0, duration: mode === 'terrain' ? 1000 : 800 })
+      setStatus(s => s === 'auth' ? s : 'ready')
     }
-    const restart = () => start()
-    const offline = () => { clear(); setStatus('error') }
-    window.addEventListener('online', restart)
-    window.addEventListener('offline', offline)
-    start()
-    return () => {
-      window.removeEventListener('online', restart)
-      window.removeEventListener('offline', offline)
-      clear()
-    }
-  }, [style, attempt])
-
-  return { canvas, map, style, setStyle, status, retry: () => setAttempt(n => n + 1) }
+    map.once('style.load', loaded)
+    map.setStyle(`mapbox://styles/mapbox/${styles[mode]}`, { diff: false, localFontFamily: '', localIdeographFontFamily: 'sans-serif' })
+    return () => { map.off('style.load', loaded) }
+  }, [map, mode])
+  return { canvas, map, mode, setMode: (next: Mode) => { if (map && next !== mode) { setStatus('loading'); setMode(next) } }, status, position, message, locate: () => geo.current?.trigger(), retry: () => setAttempt(n => n + 1) }
 }

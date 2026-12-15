@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 450" fill="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#78cfd6"/><stop offset="1" stop-color="#fff0cc"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#129a9f"/><stop offset="1" stop-color="#064963"/></linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h620v255H0z"/>
+  <circle cx="396" cy="152" r="75" fill="#ffbd73"/>
+  <path stroke="#135161" stroke-linecap="round" stroke-width="3" d="M156 129q14-4 22 7 4-15 18-14m21-27q9-2 14 5 4-10 13-9m-8 55q6-1 12 6 3-10 12-10"/>
+  <path fill="#589da0" d="M0 230q65-78 143-38t153 48l-296 10"/>
+  <path fill="url(#sea)" d="M0 235h620v215H0z"/>
+  <path fill="#186759" d="M620 98l-53 13-46 39-53 22-23 36-93 20-19 19 287 9"/>
+  <path fill="#104c51" d="M620 141l-65 11-22 49-50 2-32 40 169 21"/>
+  <path fill="#ffedc7" d="M552 128l6-54h15l6 54z"/><path fill="#a54229" d="M553 74h25l-13-11zm1 33 2-13h19l2 13z"/>
+  <path fill="#084151" fill-rule="evenodd" d="M0 170l95 22 53 35 86 14 39 38-9 38-34 6q-30-75-69 5L0 361z"/>
+  <path stroke="#9be3d9" stroke-width="4" stroke-linecap="round" d="M9 365l155-30m66-6 47-7m112-58h69m36 19h75M52 403l192-25m54-94h41m63 82h126"/>
+  <path fill="#ffca84" d="M340 329h81l-13 12h-56z"/><path fill="#fff6dc" d="M384 320h-39l39-58zm5-45 25 45h-25z"/>
+</svg>

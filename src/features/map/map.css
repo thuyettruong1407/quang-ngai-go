@@ -10,7 +10,6 @@
 .atlas-tools :is(select,input),.trip .food-panel :is(select,input) {min-height:44px;padding:8px 12px;border:1px solid var(--color-line);border-radius:var(--radius-md);background:var(--color-cream);font-size:16px}
 .atlas-tools [aria-pressed=false] { text-decoration: line-through; }
 .atlas-tools button:disabled { cursor: wait; }
-.atlas-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr); align-items: start; gap: 16px; }
 .atlas-grid { margin-top: 20px; }
 .atlas-grid > * { min-width: 0; }
 .atlas-stage { --surface: rgb(255 255 255 / 91%); --text: #15372f; --edge: #dae5e0; overflow: hidden; border: 1px solid var(--color-line); border-radius: var(--radius-3xl); box-shadow: var(--shadow-card); }
@@ -40,6 +39,16 @@
 .atlas-pin:hover span, .atlas-pin.chosen span { scale: 1.12; }
 .atlas-pin.chosen::before { content: ''; position: absolute; inset: 0; background: var(--pin); border-radius: 50%; opacity: .25; }
 .atlas-user { border-radius: 50%; background: var(--color-leaf-dark); border: 3px solid var(--color-white); box-shadow: 0 0 0 5px var(--color-leaf); }
+.atlas-stage .mapboxgl-ctrl-top-right { top: 170px; }
+.atlas-pin { width: 36px; height: 36px; cursor: pointer; }
+.atlas-modes { position: absolute; top: 115px; left: 14px; display: flex; padding: 4px; border-radius: 16px; }
+.atlas-modes button { display: flex; align-items: center; gap: 5px; padding: 8px 12px; font-size: 13px; font-weight: 650; border-radius: 12px; }
+.atlas-modes button[aria-pressed=true] { background: #086348; color: white; }
+.atlas-legend { position: absolute; top: 168px; left: 14px; display: flex; gap: 8px; flex-wrap: wrap; max-width: calc(100% - 75px); padding: 6px 9px; font-size: 11px; border-radius: 12px; }
+.atlas-legend span { display: flex; align-items: center; gap: 4px; }
+.atlas-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.atlas-stage:fullscreen .atlas-canvas { height: 100%; }
+.map-stage .tile-status.token,.map-stage .tile-status.auth { top: 50%; text-align: center; padding: 14px; max-width: min(90%, 450px); }
 .atlas-stage .glass { background: var(--surface); color: var(--text); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--edge); box-shadow: 0 4px 18px #0829221f; }
 .atlas-stage :is(button,select) { cursor: pointer; }
 .atlas-filters { position: absolute; inset: 14px 14px auto; pointer-events: none; }
@@ -58,9 +67,6 @@
 .atlas-stage .tile-status { top: 116px; bottom: auto; }
 .atlas-stage .tile-status.error { top: 158px; max-width: calc(100% - 120px); text-align: center; z-index: 1; }
 .atlas-stage .tile-status.fallback { font-size: 11px; }
-.atlas-stage .leaflet-bottom.leaflet-left { bottom: 20px; }
-.atlas-stage .leaflet-control-zoom { overflow: hidden; border: none; border-radius: 12px; box-shadow: var(--shadow-lift); }
-.atlas-stage .leaflet-control-zoom a { background: var(--surface); color: var(--text); }
 .atlas-preview { position: absolute; bottom: 25px; left: 58px; width: min(360px, calc(100% - 72px)); padding: 12px; display: grid; grid-template-columns: 64px 1fr 30px; align-items: center; gap: 10px; border-radius: 20px; }
 .atlas-preview[aria-hidden=true] { opacity: 0; transform: translateY(18px); pointer-events: none; visibility: hidden; }
 .atlas-photo { position: relative; height: 68px; border-radius: 13px; overflow: hidden; }
@@ -74,13 +80,12 @@
 @media (max-width: 767px) {
   .atlas-grid { grid-template-columns: minmax(0,1fr); }
   .atlas-preview { width: auto; inset: auto 7px 24px; gap: 7px; grid-template-columns: 52px 1fr 25px; }
-  .atlas-stage .leaflet-bottom.leaflet-left { bottom: auto; top: 130px; }
   .atlas-filters { inset: 9px 9px auto; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .atlas-pin.chosen::before { animation: atlas-pulse 2s ease-out infinite; }
   .atlas-preview { transition: opacity .18s, transform .18s, visibility .18s; }
-  .atlas-preview[aria-hidden=false] { animation: atlas-enter .28s ease-out; }
+  .atlas-preview { animation: atlas-enter .28s ease-out; }
   @keyframes atlas-pulse { to { transform: scale(2); opacity: 0; } }
   @keyframes atlas-enter { from { transform: translateY(14px); opacity: 0; } }
 }

@@ -1,0 +1,128 @@
+/* Shared type, navigation and controls */
+html { scroll-padding-top: 7rem; }
+body { font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif; font-variant-numeric: tabular-nums; line-height: 1.6; }
+.app-shell { background: var(--color-cream); overflow: clip; }
+.route-view { padding-bottom: 2rem; overflow-wrap: anywhere; animation: fade-in .18s ease-out; }
+.route-view :is(h1,h2,h3) { line-height: 1.28; letter-spacing: -.028em; text-wrap: balance; }
+.route-view :is(.guide,.wx,.atlas,.trip,.food-heading,.food-panel) h1 { font-size: var(--type-title); }
+.route-view :is(.home-section-heading,.season-head,.wx,.trip,.food-panel) h2 { font-size: var(--type-section); }
+.route-view :is(.place-card,.eatery-card,.guide-list,.food-panel) :is(h2,h3) { font-size: var(--type-card); }
+.route-view .eyebrow { display: flex; align-items: center; gap: .5rem; font-size: .75rem; letter-spacing: .1em; margin-bottom: .625rem; }
+.navbar.container:has(.premium-nav) { height: auto; min-height: 72px; padding-block: 10px; background: white; backdrop-filter: none; }
+.brand { min-height: 44px; white-space: nowrap; }
+.brand b { color: var(--color-coral); }
+.navbar .brand-mark { background: var(--color-sea-deep); transform: none; border-radius: 50% 50% 50% 20%; }
+.desktop-nav { gap: 2px; font-size: var(--type-meta); font-weight: 600; }
+.desktop-nav a { display: flex; align-items: center; min-height: 44px; white-space: nowrap; }
+.desktop-nav a.active,.bottom-nav-item.is-active { background: var(--color-leaf-soft); color: var(--color-leaf-dark); border-radius: var(--radius-sm); }
+.desktop-nav a.active::after,.bottom-nav-item.is-active::before { background: var(--color-leaf-deep); }
+.navbar .premium-nav { background: #fff0ce !important; color: #794005 !important; box-shadow: none; }
+.nav-toolbar { max-width: 100%; }
+.nav-toolbar .cloud-action { font-size: .8125rem; padding-inline: 12px; }
+.bottom-nav { backdrop-filter: none; }
+@media (min-width:768px) and (max-width:1050px) {
+  .navbar .desktop-nav { order: 4; flex-basis: 100%; justify-content: center; }
+  .navbar .nav-toolbar { margin-left: auto; }
+  html { scroll-padding-top: 9rem; }
+}
+@media (max-width: 767px) {
+  .navbar.container:has(.premium-nav) { min-height: 60px; padding: 8px 12px; gap: 4px; }
+  .navbar .brand { font-size: .875rem; gap: 6px; }
+  .navbar .brand-mark { width: 30px; height: 30px; }
+  .nav-toolbar { gap: 4px; }
+  .nav-toolbar .cloud-action { padding-inline: 7px; font-size: .75rem; }
+  .bottom-nav-item { font-size: .6875rem; }
+}
+:where(button:enabled,select,summary,a) { cursor: pointer; }
+:where(button,input,select,textarea,a,summary):focus-visible { outline: 3px solid #006597; outline-offset: 2px; box-shadow: 0 0 0 2px white; }
+:is(.route-view,.card-details) :where(button:not(.mapboxgl-ctrl button),summary,select,.food-link,.section-link,input:not([type=checkbox],[type=radio],[type=hidden])) { min-height: 44px; }
+.route-view :is(.food-link,.section-link) { display: inline-flex; align-items: center; }
+.route-view :is(.atlas-close,.atlas-pin,.atlas-actions button,.round-arrow) { width: 44px; height: 44px; }
+.route-view .atlas-pin { padding: 4px; }
+.route-view :where(input,textarea,select,fieldset) { min-width: 0; max-width: 100%; accent-color: var(--color-leaf-deep); }
+.button,.cloud-action { padding: 11px 17px; border-radius: var(--radius-sm); font-size: var(--type-meta); font-weight: 700; line-height: 1.45; text-align: center; }
+.button-primary,.premium-strip .cloud-action { background: var(--color-leaf-deep); color: white; box-shadow: none; }
+.button-soft { background: #e1f2fa; color: var(--color-leaf-dark); }
+.card-details,.card-details::backdrop,.home-search,.weather-chip { backdrop-filter: none; }
+.card-details,.food-dialog { max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; background: white; padding: var(--inset); }
+.route-view p[role=alert] { border-left: 4px solid var(--color-coral); background: #fff3e8; color: #802f13; padding: var(--space-sm); border-radius: 8px; }
+.route-view .skeleton { background-image: linear-gradient(100deg,#dce9eb 20%,#f6fafb 48%,#dce9eb 76%); }
+@media (hover:hover) {
+  .button:hover,.cloud-action:hover,.admin-layout button:enabled:hover { filter: brightness(.94); }
+  .guide-list a:hover,.place-card:hover,.eatery-card:hover { box-shadow: var(--shadow-lift); border-color: #8ebbb9; }
+}
+/* The cover illustration is local so it also works offline. */
+.home-banner.container { padding: 0; width: min(1104px, 100% - 32px); grid-template-columns: 56% 44%; background: #073c50; border: 0; }
+.banner-copy { padding: clamp(24px,4vw,52px); }
+.banner-copy h1 { color: white; font-size: clamp(30px,3.75vw,50px); }
+.banner-copy h1 em { color: #ffda92; font-family: Georgia, serif; font-style: italic; }
+.banner-copy>p:not(.eyebrow) { max-width: 40ch; color: #e0f2f4; font-size: 1rem; }
+.banner-copy .eyebrow { color: #96e6da; }
+.banner-copy .button-primary { background: #ffb578; color: #163849; }
+.home-banner .banner-art { background: url('./island.svg') center / cover; }
+.banner-art :is(.banner-sun,.banner-wave,.banner-mountain) { display: none; }
+.banner-art .banner-stamp { right: 6%; bottom: 9%; color: white; transform: none; }
+.premium-strip.container { width: min(1104px,100% - 32px); padding: var(--space-md) var(--inset); border: 1px solid #ecd6ad; background: #fff7e7; box-shadow: none; align-items: center; }
+.premium-strip .premium-copy { flex-basis: 280px; }
+.premium-copy h2 { font-size: var(--type-card); margin-block: 2px; }
+.premium-copy p { font-size: var(--type-meta); }
+.home-search-wrap { margin-top: 20px; }
+.home-search { max-width: none; box-shadow: var(--shadow-card); border-color: #acc6cc; }
+.home-search input::placeholder { color: #506775; }
+.home-search button { min-width: 44px; }
+.home-regions .home-region { text-align: left; align-items: start; padding: 18px; border-radius: var(--radius-md); }
+.home-region.bien { background: linear-gradient(105deg,#075371,#08798c); }
+.home-region.dong { background: linear-gradient(105deg,#804022,#984e25); }
+.home-region.nui { background: linear-gradient(105deg,#124942,#1e6851); }
+.home-intro-row { padding-top: 0; }
+.weather-chip { width: 100%; }
+.season-head,.trip .trip-hero,.wx .wx-now { background: linear-gradient(115deg,#e0f4f9,#edf9f2); padding: var(--inset); border: 1px solid #c3dfe2; }
+.season-lead { max-width: 56ch; }
+.trip-day ol { border-left: 2px solid #aacdcd; }
+.trip-day ol li::before { border: 2px solid white; outline: 2px solid var(--color-leaf-deep); background: var(--color-leaf-deep); }
+.trip-day ol li small { font-size: .75rem; margin-bottom: 4px; }
+.trip-day ol li + li { padding-top: 6px; }
+.wx-alert { background: #fff0d2; border-color: #b54f19; }
+.guide-list a,.food-panel,.place-card,.eatery-card,.trip-day,.trip-book,.wx-note,.kpi-grid article { border: 1px solid var(--color-line); border-radius: var(--radius-md); background-color: white; box-shadow: var(--shadow-card); transition: box-shadow .18s,border-color .18s; }
+.guide select,.journal-fields textarea,.food-panel select { padding: 9px 12px; border: 1px solid #94adb4; border-radius: var(--radius-sm); background: white; }
+.guide-text { max-width: 68ch; line-height: 1.85; }
+.route-view :is(.guide-filters,.wx-picker,.atlas-chips,.port-board [role=group],.admin-layout nav) { scrollbar-width: thin; overscroll-behavior-inline: contain; }
+.route-view :is(.guide-filters,.port-board [role=group]) { display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 5px; }
+.route-view :is(.guide-filters,.port-board [role=group]) button { flex: 1 0 auto; white-space: nowrap; }
+@media(max-width:800px) {
+  .home-banner.container { grid-template-columns: minmax(0,1fr); }
+  .banner-art { min-height: clamp(140px,41vw,240px); }
+  .home-regions.container { display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding-block: 6px; }
+  .home-regions .home-region { flex: 1 0 min(73vw,216px); scroll-snap-align: center; }
+  .home-section-heading { flex-flow: row wrap; align-items: center; }
+  .route-view .wx-picker { flex-wrap: nowrap; overflow-x:auto; padding-block: 6px; }
+  .wx-picker > * { flex-shrink: 0; }
+}
+/* Keep Mapbox's generated marker transforms and native controls intact. */
+.route-view .atlas-stage .glass,.route-view .atlas-tools { backdrop-filter: none; background-color: white; color: var(--color-ink); box-shadow: var(--shadow-card); }
+.atlas-stage .atlas-modes { top: 135px; left: 10px; }
+.atlas-stage .atlas-legend { top: 194px; left: 10px; }
+.atlas-stage .atlas-chips button { height: 44px; }
+.atlas-stage .glass button[aria-pressed=true],.atlas-stage .atlas-chips button[aria-pressed=true] { background: var(--color-leaf-deep); color: white; }
+.atlas-stage .atlas-preview { border-radius: var(--radius-md); padding: 14px; }
+.atlas-stage .atlas-preview footer > * { min-height: 44px; }
+@media(max-width:480px) {
+  .atlas-stage .atlas-modes button { padding-inline: 7px; gap: 3px; font-size: .75rem; }
+  .atlas-stage .atlas-modes { max-width: calc(100% - 20px); overflow-x: auto; }
+}
+.admin-layout nav { background: var(--color-leaf-dark); }
+.admin-layout nav button { font-size: var(--type-meta); }
+.admin-layout main { background: white; padding: var(--inset); }
+.admin-layout main :is(form,fieldset,label,.admin-row > *) { min-width: 0; max-width: 100%; }
+.admin-layout .admin-row { gap: var(--space-sm); padding: 14px 0; border-bottom: 1px solid var(--color-line); }
+.admin-layout .kpi-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)); }
+.admin-layout .kpi-grid article { background: #edf8f7; color: var(--color-leaf-dark); }
+.cloud-form :is(textarea,select,input:not([type=checkbox])) { background: white; border-color: #93afb4; font-size: 1rem; }
+.cloud-form textarea { min-height: 100px; resize: vertical; }
+@media(max-width:760px) {
+  .admin-layout.container { grid-template-columns: minmax(0,1fr); }
+  .admin-layout nav button { flex-shrink: 0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html, .app-shell *, .app-shell *::before, .app-shell *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

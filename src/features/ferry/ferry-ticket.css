@@ -1,0 +1,43 @@
+.port-board { font-variant-numeric: tabular-nums; }
+.port-board > div { border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.port-board header { background: #093f50; padding: var(--inset); border-radius: var(--radius-md); }
+.port-board header h2 { color: white; font-size: var(--type-section); margin-bottom: 6px; }
+.port-board header p { color: #d7eef2; }
+.port-board header .eyebrow { color: #ffdb9b; }
+.port-board [role=group] button[aria-pressed=true] { background: var(--color-leaf-dark); }
+.port-board p[role=status]:not(:empty) { padding: 12px; margin-bottom: 14px; background: #fff3d9; color: #703e0e; border-radius: 10px; }
+.port-board .port-ticket { border-left: 4px solid #669bb4; position: relative; }
+.port-board .port-ticket[data-time='Giờ kế tiếp'] { border-color: #00756b; background: #effbf8; }
+.port-board .port-ticket[data-time='Đã qua giờ'] { background: #f5f7f8; border-left-color: #899ba3; color: #50606b; }
+.port-badge { display: inline-flex; width: fit-content; margin: 12px 16px 0; border-radius: 20px; padding: 4px 11px; background: #dfedf8; color: #174b69; font-size: .8125rem; font-weight: 700; }
+[data-time='Đã qua giờ'] .port-badge { background: #e3e9eb; color: #3e515a; }
+[data-time='Giờ kế tiếp'] .port-badge { background: var(--color-leaf-deep); color: white; }
+.port-board .port-reference { display: grid; align-items: center; grid-template-columns: 150px 1fr 1fr 1fr 1fr; padding: 14px; gap: 10px; font-size: .9375rem; }
+.port-reference .port-badge { margin: 0; }
+.port-reference small { grid-column: 1/-1; color: var(--color-muted); }
+.port-ticket > p { padding: 8px 16px; font-weight: 600; }
+.port-board .port-actions { flex-wrap: wrap; gap: 8px; }
+.port-board .port-actions a { min-height: 44px; padding: 8px 12px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; font-weight: 600; }
+.port-board .port-buy { background: var(--color-sea-deep); }
+.port-board .port-actions a:hover { text-decoration: underline; }
+@media(max-width:900px) {
+  .port-board .port-reference { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .port-reference .port-badge { grid-column: 1/-1; }
+  .port-board .port-ticket-main { grid-template-columns: auto minmax(0,1fr) auto; padding: 12px; gap: 6px; }
+  .port-board .port-fare { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+}
+@media(max-width:480px) {
+  .port-board > div { padding: 10px; }
+  .port-board .port-path i,.port-board .port-path svg { display: none; }
+  .port-board .port-path { justify-content: center; }
+  .port-board .port-stop { font-size: .8125rem; }
+  .port-board .port-stop strong { font-size: 1.125rem; }
+  .port-board .port-actions a { flex: 1 0 auto; padding-inline: 6px; font-size: .8125rem; }
+}
+.port-actions button:disabled{padding:8px 14px;border-radius:8px;background:#f0f2f3;color:#636c72;cursor:not-allowed}
+.port-ticket{border:1px solid #dce3e6;background:white;color:#172d40;border-radius:12px;box-shadow:0 2px 5px #172d400b;overflow:hidden}
+.port-ticket-main{display:grid;grid-template-columns:auto minmax(90px,1fr) auto minmax(120px,20%);align-items:start;gap:12px;padding:16px 18px 4px}
+.port-stop,.port-fare{display:grid;gap:3px}.port-stop strong,.port-fare strong{font-size:1.3rem;font-variant-numeric:tabular-nums}.port-fare{text-align:right}.port-fare strong{color:#bb251d}
+.port-path{display:flex;align-items:center;gap:8px;text-align:center;font-size:.85rem}.port-path small{display:block}.port-path>span{font-size:1.8rem}.port-path i{position:relative;flex:1;border-top:2px dotted #84989e}.port-path i:before{content:'';position:absolute;top:-6px;left:0;width:10px;height:10px;border:3px solid #127353;border-radius:50%;background:white}.port-path i:last-child:before{left:auto;right:0;border-color:#e77348}
+.port-capacity,.port-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 16px;color:#305d87;font-size:.85rem}.port-actions{padding:9px 12px;border-top:1px solid #e8eaeb}.port-actions a{padding:8px 14px;border-radius:20px;background:#fbe6dc;color:#784021}.port-actions .port-buy{margin-left:auto;background:#2875ae;color:white;border-radius:5px}
+@media(max-width:640px){.port-ticket-main{grid-template-columns:auto minmax(62px,1fr) auto;gap:5px;padding:12px}.port-fare{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;text-align:left;border-top:1px solid #eef1f2;margin-top:4px;padding-top:6px}.port-path{gap:3px}.port-path>span{font-size:1.2rem}.port-capacity{align-items:start;flex-wrap:wrap;gap:3px 10px;padding:0 12px 8px}}

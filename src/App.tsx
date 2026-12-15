@@ -1,3 +1,4 @@
+import { useLocale } from './lib/locale'
 import { lazy,Suspense } from 'react'
 import { db } from './lib/firebase'
 import { Transfer } from './features/offers/cloud-offers'
@@ -15,11 +16,15 @@ import { NotFoundPage } from './pages/not-found'
 import { DestinationListPage, DestinationDetailPage } from './features/destinations/pages'
 
 const Dashboard=lazy(()=>import('./features/admin/dashboard'))
+const Blog=lazy(()=>import('./features/blog/pages'))
 export default function App() {
+  const { t } = useLocale()
+
   return <Routes>
     <Route element={<AppShell />}>
-      <Route path="admin/*" element={<Suspense fallback={<p>Đang mở quản trị…</p>}><Dashboard/></Suspense>}/>
+      <Route path="admin/*" element={<Suspense fallback={<p>{t("Đang mở quản trị…")}</p>}><Dashboard/></Suspense>}/>
       <Route index element={<HomePage />} />
+      <Route path="blog/*" element={<Suspense fallback={<p>{t('Đang tải')}</p>}><Blog /></Suspense>} />
       <Route path="diem-den" element={<DestinationListPage />} />
       <Route path="diem-den/:id" element={<DestinationDetailPage />} />
       <Route path="ban-do" element={<MapPage />} />

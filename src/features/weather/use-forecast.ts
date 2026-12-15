@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { WeatherArea } from '../../data/weather-areas'
 import { getForecast, type Forecast } from '../../lib/open-meteo'
 
@@ -18,5 +18,6 @@ export function useForecast(area: WeatherArea) {
     }).finally(() => clearTimeout(timer))
     return () => { active = false; clearTimeout(timer); controller.abort() }
   }, [area, attempt])
-  return { result: result?.area === area && result.attempt === attempt ? result : undefined, retry: () => setAttempt(a => a + 1) }
+  const retry = useCallback(() => setAttempt(a => a + 1), [])
+  return { result: result?.area === area && result.attempt === attempt ? result : undefined, retry }
 }

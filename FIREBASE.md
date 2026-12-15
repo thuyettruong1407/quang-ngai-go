@@ -18,14 +18,33 @@ Không có cấu hình: `npm ci` rồi `npm run dev` để xem sổ tay mẫu. �
 - `VITE_BANK_BIN` là mã BIN ngân hàng 6 chữ số; `VITE_BANK_ACCOUNT` là số tài khoản nhận tiền. Giá và nội dung chuyển khoản theo UID được gửi tới **img.vietqr.io** để tạo ảnh QR. Chưa cấu hình thì checkout không nhận yêu cầu chuyển khoản. Admin phải **đối chiếu sao kê** trước khi duyệt. Không có webhook thanh toán.
 - Build lại sau khi thay đổi biến môi trường. Chạy `npm run lint && npm run build`, rồi kiểm tra bằng `npm run preview`. Dùng HTTPS trên thiết bị thật để thử GPS, OAuth và cài PWA.
 
+## Quản lý Quảng cáo
+
+- Triển khai `firestore.rules` như trên. Trong `/admin` → **Quản lý Quảng cáo**, thêm ảnh/video, chạy thử rồi **Lưu thay đổi**. Một lần lưu thay thế tài liệu `settings/ads_config` gồm các cài đặt và mảng `items` theo `order` (tối đa 100 mục). Tài liệu đọc công khai, kể cả mục tắt; chỉ admin đang hoạt động được tạo/cập nhật. Không đưa dữ liệu riêng tư vào quảng cáo.
+- Dùng URL HTTPS hoặc preset Cloudinary hiện có. Cho phép JPEG (ảnh nén từ tệp tối đa 5 MB), MP4 và WebM (video tối đa 50 MB). Tải tệp lên ngay khi chọn; chạy thử không ghi Firestore. Video ngắn tự lặp cho đủ số giây, trừ khi chọn phát hết video.
+- Trang chủ Free dùng banner cũ nếu chưa có tài liệu. Sau lần lưu đầu, tắt hệ thống sẽ ẩn cả hai. Chọn `inline` để có banner trên mọi kích thước; khung lề chỉ hiện từ 1440 px nếu đủ chỗ. Cấu hình có bản sao localStorage theo project; Firestore lưu hàng đợi ghi khi offline. Media từ xa chưa tải vẫn cần mạng.
+
+## Blog Du lịch có kiểm duyệt
+
+- `/blog` đọc bài đã duyệt; `/blog/viet-bai` yêu cầu tài khoản không bị khóa; `/blog/bai-cua-toi` xem bài và ghi chú của chính tác giả. `/admin` → **Duyệt Blog Du lịch** xem trước, phê duyệt, từ chối (phải có lý do), gỡ về chờ duyệt hoặc xóa bài. Bài của admin cũng đi qua quy trình duyệt.
+- Document `travel_blogs/{id}` chứa trạng thái, tác giả, tiêu đề/tóm tắt VI/EN, khu vực, `contentBlocks` và timestamp máy chủ. Bài mới luôn `pending`; tác giả không được tự duyệt hoặc sửa nội dung sau khi gửi. Admin chỉ thay đổi trạng thái và thời gian; muốn sửa nội dung, tạo bài mới để duyệt lại.
+- Mỗi khối được ghi kèm tại `travel_blogs/{id}/blocks/{0..7}` trong cùng transaction. Rules kiểm tra định dạng từng khối và đối chiếu bản sao với mảng trong bài, tránh vượt ngân sách biểu thức. Các bản kiểm tra không đọc công khai và được xóa cùng bài.
+- **Riêng tư:** Firestore không che riêng từng trường khi đọc document. Vì vậy `authorEmail` và `adminNote` trong document bài luôn là `null` / chuỗi rỗng; thông tin thật lưu tại `travel_blogs/{id}/private/review`, chỉ tác giả và admin đọc được. Chỉ bài `approved` đọc được công khai, kể cả khi biết URL/ID của bài chưa duyệt.
+- Tối đa **8 khối/bài**, mỗi ngôn ngữ trong một khối chữ tối đa 5.000 ký tự, tóm tắt 400, tiêu đề 140. Giới hạn khối bảo đảm Firestore Rules kiểm tra được toàn bộ nội dung trong ngân sách biểu thức. Hỗ trợ text/heading/quote/bullet/image/video; định dạng theo khối, không nhận HTML thô. VI/EN có thể nhập một hoặc cả hai, thiếu bản dịch thì dùng nội dung có sẵn. Font sans và display dùng font hiện tại, serif/mono dùng font hệ thống.
+- Bản nháp tự lưu localStorage riêng theo project và UID, không công khai. Media dùng Cloudinary hiện tại (ảnh ≤5 MB, MP4/WebM ≤50 MB) hoặc URL HTTPS. YouTube chỉ chấp nhận ID video từ các hostname xác định và render bằng `youtube-nocookie.com`. Media được upload ngay khi chọn, có URL công khai dù bài còn chờ duyệt; không tải thông tin riêng tư lên đó.
+- Gửi/duyệt dùng transaction: khi offline không thông báo thành công, giữ bản nháp để thử lại. Các trang đọc chỉ hiện snapshot được máy chủ xác nhận để tránh dùng bản cache của bài đã bị gỡ. Tìm kiếm/lọc trong các bài đã tải; dùng **Tải thêm** để tiếp tục tìm trong danh sách lớn. Không cần composite index bổ sung.
+- Trước khi dùng production, triển khai rules bằng lệnh ở phần kết nối project thật. Chưa tự triển khai rules hoặc sửa dữ liệu production.
+
 ## Kiểm thử không dùng project thật
 
 ```
 firebase emulators:exec --project demo-quangngai --only auth,firestore "node tools/firebase-check.mjs"
 firebase emulators:exec --project demo-quangngai --only auth,firestore "python -X utf8 tools/firebase-ui-check.py"
+firebase emulators:exec --project demo-quangngai --only auth,firestore "python -X utf8 tools/ads-check.py"
+firebase emulators:exec --project demo-quangngai --only auth,firestore "node tools/blog-rules-check.mjs && python -X utf8 tools/blog-ui-check.py"
 ```
 
-Bài UI cần Playwright Python, Google Chrome và cổng 4179 trống. Bài kiểm thử chỉ dùng quyền seed đặc biệt của **emulator**. Không đưa quyền này vào frontend. Khi phát hành, thử riêng Google popup, gửi ảnh từ điện thoại, lỗi mạng và xác nhận đúng tài khoản nhận tiền.
+Bài UI cần Playwright Python, Google Chrome và cổng 4179 trống. Bài quảng cáo dùng cổng 4186, Blog dùng 4188; cả hai dùng FFmpeg tạo video thử và giả lập phản hồi Cloudinary. Bài kiểm thử chỉ dùng quyền seed đặc biệt của **emulator**. Không đưa quyền này vào frontend. Khi phát hành, thử riêng Google popup, gửi ảnh từ điện thoại, lỗi mạng và xác nhận đúng tài khoản nhận tiền.
 
 ## Dữ liệu và quyền
 

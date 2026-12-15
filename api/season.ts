@@ -20,7 +20,7 @@ export async function season(
     return send(400, {})
   if (!key?.trim())
     return send(503, {
-      error: 'Chưa cấu hình khóa Gemini trên máy chủ. Bạn có thể chọn lịch trình mẫu.',
+      error: 'Chưa cấu hình khóa Gemini trên máy chủ. Bạn vẫn có thể tự tạo lịch trình.',
     })
   let prompt: string
   try {
@@ -69,16 +69,33 @@ export async function season(
         }),
       },
     )
-    if (!response.ok)
-      return send(502, { error: 'Gemini chưa nhận yêu cầu. Hãy kiểm tra khóa và hạn mức API.' })
-    const result = (await response.json()) as {
-      candidates?: { content: { parts: { text: string }[] } }[]
+    if (!response.ok) {
+      const messages: Record<number, string> = {
+        400: 'Gemini từ chối yêu cầu. Hãy kiểm tra khóa API và cấu hình dịch vụ.',
+        401: 'Khóa Gemini không hợp lệ. Hãy cập nhật khóa trên máy chủ.',
+        403: 'Gemini từ chối quyền truy cập. Hãy kiểm tra giới hạn khóa và bật Generative Language API.',
+        404: 'Mô hình Gemini đang cấu hình không khả dụng. Cần kiểm tra cấu hình máy chủ.',
+        429: 'Gemini đã hết hạn mức hoặc có quá nhiều yêu cầu. Hãy kiểm tra quota và thử lại sau.',
+      }
+      console.warn('[api/season] Gemini HTTP', response.status)
+      return send(502, {
+        error: `Gemini (HTTP ${response.status}): ${messages[response.status] ?? 'Dịch vụ tạm thời lỗi. Hãy thử lại sau.'}`,
+      })
     }
-    send(200, JSON.parse(result.candidates?.[0]?.content.parts.map((p) => p.text).join('') ?? ''))
+    const result = (await response.json()) as {
+      candidates?: { content?: { parts?: { text?: string }[] } }[]
+    }
+    const text = result.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('')
+    if (!text?.trim())
+      return send(502, { error: 'Gemini không trả về nội dung lịch trình. Hãy thử phân tích lại.' })
+    send(200, JSON.parse(text))
   } catch (error) {
+    const timeout = error instanceof Error && ['TimeoutError', 'AbortError'].includes(error.name)
     send(502, {
       error:
-        error instanceof SyntaxError
+        timeout
+          ? 'Gemini phản hồi quá 30 giây. Hãy thử lại sau.'
+          : error instanceof SyntaxError
           ? 'Gemini trả về dữ liệu sai định dạng.'
           : 'Không kết nối được Gemini. Hãy thử lại sau.',
     })

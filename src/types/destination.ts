@@ -15,5 +15,6 @@ export type Destination = Omit<FeaturedPlace, 'imageUrl'> & {
   audioUrl: string | null
   cues: ImageCue[]
   transcript: string
+  transcriptEn?: string
   sources: PlaceSource[]
 }

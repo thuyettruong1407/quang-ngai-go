@@ -1,3 +1,4 @@
+import { useLocale } from '../../lib/locale'
 import { useState } from 'react'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
@@ -11,6 +12,8 @@ export function CheckIn({
   id: string
   coordinates: [number, number]
 }) {
+  const { t } = useLocale()
+
   const { profile } = useSession(),
     [msg, status] = useState('')
   if (!profile || profile.locked) return null
@@ -52,10 +55,8 @@ export function CheckIn({
             { timeout: 10000 },
           )
         }}
-      >
-        Check-in tại ghim
-      </button>
-      <p role="status">{msg}</p>
+      >{t("Check-in tại ghim")}</button>
+      <p role="status">{t(msg)}</p>
     </div>
   )
 }

@@ -1,0 +1,39 @@
+.ads-admin, .ads-fields, .ads-options, .ads-language, .ads-preview { display: grid; gap: 14px; min-width: 0; }
+.ads-admin { margin-top: 20px; font-size: .89rem; grid-template-columns: minmax(0,1fr); }
+.ads-admin h3, .ads-line { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.ads-admin h3 { color: var(--color-leaf-dark); font-size: 1.1rem; }
+.ads-admin :is(h3,button) svg { width: 18px; height: 18px; flex: none; }
+.ads-admin :is(.ads-options,.ads-preview,.ads-empty) { border-radius: 16px; padding: clamp(12px, 2vw, 20px); }
+.ads-options { background: var(--sky); }
+.ads-options p { font-size: .81rem; }
+.ads-empty { background: var(--color-cream); border: 1px dashed #9ab9ac; text-align: center; }
+.ads-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit,minmax(min(100%,185px),1fr)); }
+.ads-options .ads-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,148px),1fr)); }
+.ads-admin label { display: grid; gap: 5px; min-width: 0; font-weight: 600; }
+.ads-admin label:has([type=checkbox]) { display: flex; align-items: center; gap: 8px; min-height: 44px; align-self: end; cursor: pointer; }
+.ads-admin :is(input:not([type=checkbox]),select) { width: 100%; background: white; padding: 8px 10px; border-radius: 10px; border: 1px solid #adcaba; font-weight: 400; }
+.ads-admin input::file-selector-button { cursor: pointer; margin-right: 8px; color: var(--color-leaf); font-weight: 700; }
+.ads-admin input[type=checkbox] { width: 19px; height: 19px; cursor: pointer; }
+.ads-admin input[role=switch] { appearance: none; width: 40px; height: 24px; flex: none; border-radius: 30px; background: #778e88; padding: 3px; transition: background .18s; }
+.ads-admin input[role=switch]::after { content: ''; display: block; width: 18px; height: 18px; border-radius: 50%; background: white; transition: transform .18s; }
+.ads-admin input[role=switch]:checked { background: var(--color-leaf); }
+.ads-admin input[role=switch]:checked::after { transform: translateX(16px); }
+.admin-layout .ads-admin button:not(.ad-player button) { gap: 7px; color: var(--color-leaf-dark); background: var(--color-leaf-soft); border-radius: 11px; }
+.admin-layout .ads-admin :disabled:not(fieldset) { opacity: .5; cursor: not-allowed; }
+.ads-item { border-block: 1px solid var(--color-line); padding-block: 7px; }
+.ads-item + .ads-item { margin-top: -15px; }
+.ads-item .ads-line { gap: 6px; }
+.admin-layout .ads-admin .ads-item button { background: transparent; padding: 7px; min-width: 40px; }
+.admin-layout .ads-admin .ads-item button:enabled:hover { background: var(--sky); }
+.ads-admin .ads-summary { flex: 1 1 196px; min-width: 0; }
+.ads-summary b { background: var(--butter); border-radius: 9px; padding: 3px 9px; }
+.ads-summary span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ads-summary[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+.ads-tools { margin-left: auto; }
+.ads-tools button:last-child svg { color: var(--color-coral); }
+.ads-fields { padding: 12px 4px; }
+.ads-language { padding: 12px; border-radius: 12px; background: #f0f8f2; }
+.ads-language + .ads-language { background: #f0f8fd; }
+.ads-preview { background: var(--butter); grid-template-columns: minmax(0, 1fr); }
+.admin-layout .ads-admin .ads-preview>.ads-line button { background: white; }
+.admin-layout .ads-admin button.ads-save { color: white; background: var(--color-leaf-deep); margin-left: auto; }

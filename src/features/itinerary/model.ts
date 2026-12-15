@@ -15,7 +15,7 @@ export type Activity = {
   href?: string
 }
 export type Day = { number: number; title: string; weather: string; activities: Activity[] }
-const sources = { manual: 'Tự tạo', template: 'Lịch trình mẫu', gemini: 'Gemini AI' }
+const sources = { manual: 'Tự tạo', template: 'Lịch trình mẫu', gemini: 'Gợi ý theo mùa', groq: 'Gợi ý theo mùa', weather: 'Gợi ý theo thời tiết' }
 export type Trip = {
   name: string
   dayCount: number
@@ -201,8 +201,10 @@ export function totals(t: Trip) {
     spent: t.days.flatMap((d) => d.activities).reduce((s, a) => s + a.spent, 0),
   }
 }
-export function metadata(t: Trip) {
-  return `${t.dayCount} ngày · ${t.tags.map((tag) => interests[tag]).join(', ') || 'Mọi sở thích'} · ${budgets[t.budget - 1]} · ${sources[t.source]} · Cập nhật ${new Date(t.updatedAt).toLocaleString('vi-VN')}`
+export function metadata(t: Trip, label: (value:string) => string = value => value, lang = 'vi') {
+  const days = lang === 'en' && t.dayCount === 1 ? 'day' : label('ngày')
+  const updated = new Date(t.updatedAt).toLocaleString(lang === 'en' ? 'en-GB' : 'vi-VN')
+  return `${t.dayCount} ${days} · ${t.tags.map((tag) => label(interests[tag])).join(', ') || label('Mọi sở thích')} · ${label(budgets[t.budget - 1])} · ${label(sources[t.source])} · ${label('Cập nhật')} ${updated}`
 }
 export function offline(t: Trip) {
   const { estimated, spent } = totals(t)

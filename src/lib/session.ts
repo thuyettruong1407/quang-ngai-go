@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { onAuthStateChanged, type User } from 'firebase/auth'
 import {
   doc,
+  getDocFromCache,
   onSnapshot,
   runTransaction,
   type Timestamp,
@@ -48,7 +49,10 @@ if (auth && db) {
         publish({ user, profile: null, loading: false, error: e.message })
     }
     try {
-      await runTransaction(store, async (tx) => {
+      // An existing user's cached profile can be observed offline; only bootstrap new profiles online.
+      const cached = await getDocFromCache(target).catch(() => null)
+      if (token !== generation) return
+      if (!cached?.exists()) await runTransaction(store, async (tx) => {
         if (!(await tx.get(target)).exists())
           tx.set(target, {
             uid: user.uid,
