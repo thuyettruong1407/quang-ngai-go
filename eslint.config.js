@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', '.vite-scaffold', '.agents', 'node_modules'] },
+  { ignores: ['dist', '.vite-scaffold', '.agents', 'node_modules', 'api/ferry-schedule.js'] },
   js.configs.recommended,
   { files: ['tools/*.mjs'], languageOptions: { globals: globals.node } },
   ...tseslint.configs.recommended,

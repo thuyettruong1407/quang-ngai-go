@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { getCache } from '@vercel/functions'
-import { fetchTiers, standardBoard } from '../server/ferry-tiers.ts'
-import type { Keys } from '../server/ferry-notice.ts'
+import { fetchTiers, standardBoard } from './ferry-tiers.ts'
+import type { Keys } from './ferry-notice.ts'
 import type { FerryResponse, PortBoard } from '../src/features/ferry/port-types.ts'
 import { vnClock } from '../src/features/ferry/schedule.ts'
 

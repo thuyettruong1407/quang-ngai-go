@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv, type Connect } from 'vite'
 import { season } from './api/season.ts'
 import { planner } from './api/planner.ts'
-import { serveFerry } from './api/ferry-schedule.ts'
+import { serveFerry } from './server/ferry-handler.ts'
 function attach(server: { middlewares: Connect.Server }) {
   const env = loadEnv(serverMode(), process.cwd(), 'GEMINI_')
   server.middlewares.use('/api/season', (req, res) => void season(req, res, env.GEMINI_API_KEY))

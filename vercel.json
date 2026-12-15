@@ -4,6 +4,6 @@
     { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ],
   "crons": [{ "path": "/api/ferry-schedule?refresh=1", "schedule": "30 22 * * *" }],
-  "functions": { "api/ferry-schedule.ts": { "maxDuration": 45 } },
+  "functions": { "api/ferry-schedule.js": { "maxDuration": 45 } },
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
 }

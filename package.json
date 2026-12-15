@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node tools/check-media.mjs && tsc -b && vite build",
+    "build": "node tools/check-media.mjs && tsc -b && node tools/build-ferry-function.mjs && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -31,6 +31,7 @@
     "eslint-plugin-react-hooks": "latest",
     "eslint-plugin-react-refresh": "latest",
     "globals": "latest",
+    "rolldown": "^1.4.0",
     "tailwindcss": "latest",
     "typescript": "latest",
     "typescript-eslint": "latest",
