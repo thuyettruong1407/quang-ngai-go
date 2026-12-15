@@ -60,6 +60,15 @@ Không commit `.env`; dùng `.env.example` để chia sẻ tên biến môi trư
 4. Nếu deploy ở domain gốc, giữ `VITE_BASE=/`. Nếu chạy dưới subpath, đặt `VITE_BASE=/ten-repo/`.
 5. Bấm **Deploy**. `vercel.json` đã có rewrite để refresh SPA không bị 404.
 
+### Bảng giờ tàu trên Vercel
+
+- Deploy **từ thư mục gốc repository**, chứa `package.json`, `api/`, `server/`, `src/` và `vercel.json`; không chỉ upload `dist`. Vite dev/preview có middleware API local, còn production cần Vercel Function `api/ferry-schedule.ts`. Chọn Node.js 22.12+ / 24 theo yêu cầu dependency.
+- Kiểm tra Deployment → Functions có `/api/ferry-schedule`. Mở `/api/ferry-schedule` trên domain đang dùng: phải trả JSON với `day` theo giờ Việt Nam, `routes`, `sourceType` và `schedules`. Nếu trả HTML hoặc 404, kiểm tra Root Directory, thư mục `api` đã commit và rewrites; nếu 500/504, xem Runtime Logs của Function để tìm lỗi cụ thể. Không sửa cấu hình bằng cách đoán từ mỗi thông báo trên giao diện.
+- `GROQ_API_KEY` / `GEMINI_API_KEY` chỉ cấu hình phía server trong Vercel Environment Variables (đúng môi trường Preview/Production), **không dùng tiền tố `VITE_` cho khóa bí mật**. Các khóa này phục vụ nguồn bổ sung; thiếu khóa không được làm bảng biến mất. `CRON_SECRET` dùng cho tác vụ làm mới tự động. Redeploy sau khi thay đổi biến môi trường.
+- Khi API lỗi HTTP, không trả JSON, sai ngày, mất mạng hoặc quá 20 giây, giao diện ghi rõ lỗi và hiển thị **lịch mẫu tham khảo, chưa xác nhận với cảng**, kèm nút **Thử lại** và liên kết cảng. Không coi giờ mẫu là chuyến thực tế. Nếu cảng đã trả kết quả hợp lệ nhưng chưa có chuyến, hiển thị trạng thái chưa công bố, không thay bằng lịch mẫu. Nếu có dữ liệu đã tải trong ngày, giữ dữ liệu đó và cảnh báo chưa xác nhận cập nhật mới.
+- Với PWA đã cài, đóng các tab khác và chọn **Tải lại bản mới**. Có thể dùng cửa sổ ẩn danh để so sánh bản deploy mà không xóa bản nháp/localStorage của người dùng. Service worker không xử lý điều hướng `/api/*`.
+- Kiểm thử lỗi và độ tương phản trên production build: `python -X utf8 tools/ferry-ui-check.py dist` (cần Playwright Python và Chrome). Bài thử giả lập API, không truy vấn lịch thật; `npm run build` không thay thế việc kiểm tra Function trên Vercel.
+
 ### Deploy nhanh bằng CLI
 
 ```bash

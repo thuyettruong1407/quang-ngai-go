@@ -87,7 +87,8 @@ html:has(.language-dialog[open]) { overflow:hidden }
 .ad-section label:has([type=checkbox]) { display:flex; align-items:center; min-height:44px }
 .ad-section input[type=checkbox] { width:20px; height:20px }
 .port-board [role=group] button[aria-pressed=true],.route-view .guide button[aria-pressed=true],.food-filter button[aria-pressed=true],.wx-picker button[aria-pressed=true] { background:var(--color-leaf-deep); color:white; box-shadow:none }
-.port-board .port-fare strong,.port-board #ferry-title { color:var(--color-leaf-dark) }
+.port-board .port-fare strong { color:var(--color-leaf-dark) }
+.port-board #ferry-title { color:#fffefa }
 .home-footer { margin-top:32px; border-top:1px solid var(--color-line); padding-top:20px; flex-wrap:wrap; font-size:.875rem; gap:4px 22px }
 .home-footer strong { margin-right:auto; font-size:1rem }
 .home-footer a { display:flex; align-items:center; min-height:44px }

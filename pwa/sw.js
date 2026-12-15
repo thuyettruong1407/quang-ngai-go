@@ -20,7 +20,7 @@ addPlugins([{ cacheWillUpdate: async ({ request, response }) => {
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 // Bind HTML to this worker's build so HTML and hashed chunks always match.
-registerRoute(new NavigationRoute(createHandlerBoundToURL(new URL('index.html', scope).href), { denylist: [/\.[^/]+(?:\?|$)/] }))
+registerRoute(new NavigationRoute(createHandlerBoundToURL(new URL('index.html', scope).href), { denylist: [/^\/api(?:\/|\?|$)/, /\.[^/]+(?:\?|$)/] }))
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))
 self.addEventListener('message', event => {
   if (event.data !== 'APPLY_UPDATE') return
