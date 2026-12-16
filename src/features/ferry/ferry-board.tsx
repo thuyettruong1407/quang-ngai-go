@@ -18,6 +18,17 @@ function SeaWind() {
   return <span className={`inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm ${wind!=null && wind>=30?'bg-amber-100 text-amber-900':'bg-teal-50 text-teal-900'}`}><Wind size={16}/>{wind==null?(result?t("Chưa có dữ liệu gió"):t("Đang tải gió biển…")):`${t(wind>=30?'Gió mạnh • Lưu ý giờ tàu':'Gió vùng biển')} · ${Math.round(wind)} km/h`}</span>
 }
 export function FerryBoard() {
+  const { t } = useLocale()
+  const [expanded, setExpanded] = useState(false)
+  return <section className="container home-section port-board" aria-labelledby="ferry-title">
+    <div className="home-section-heading ferry-heading" role="button" tabIndex={0} aria-expanded={expanded} aria-controls="ferry-content" onClick={() => setExpanded(value => !value)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setExpanded(value => !value) } }}>
+      <div><p className="eyebrow"><Anchor size={14} /> {t('BẢNG GIỜ TÀU')}</p><h2 id="ferry-title">{t('Lịch tàu cao tốc Lý Sơn hôm nay')}</h2></div>
+    </div>
+    <div id="ferry-content" hidden={!expanded}>{expanded && <FerryContent />}</div>
+  </section>
+}
+
+function FerryContent() {
   const { t, lang } = useLocale()
   const vi = lang === 'vi'
 
@@ -52,8 +63,8 @@ export function FerryBoard() {
     if (!clock.test(hour)) return 'Giờ tham khảo'
     return hour < time ? 'Đã qua giờ' : hour === next ? 'Giờ kế tiếp' : 'Chờ khởi hành'
   }
-  return <section className="container home-section port-board" aria-labelledby="ferry-title"><div className="rounded-3xl border border-teal-900/15 bg-white p-4 shadow-sm sm:p-7">
-    <header className="flex flex-wrap items-start justify-between gap-3"><div><p className="eyebrow"><Anchor size={14}/> {t("BẢNG GIỜ TÀU ·")} {day.split('-').reverse().join('/')}</p><h2 id="ferry-title" className="text-2xl font-bold text-teal-950 sm:text-3xl">{t("Lịch tàu cao tốc Lý Sơn hôm nay")}</h2><p className="text-sm">{t("Sa Kỳ ↔ Cảng Bến Đình · Đảo Lớn ↔ Đảo Bé")}</p></div><SeaWind/></header>
+  return <div className="rounded-3xl border border-teal-900/15 bg-white p-4 shadow-sm sm:p-7">
+    <header className="flex flex-wrap items-start justify-between gap-3"><div><p className="eyebrow"><Anchor size={14}/> {t("BẢNG GIỜ TÀU ·")} {day.split('-').reverse().join('/')}</p><p className="text-sm">{t("Sa Kỳ ↔ Cảng Bến Đình · Đảo Lớn ↔ Đảo Bé")}</p></div><SeaWind/></header>
     <div role="group" aria-label={t("Chọn chiều tàu")} className="my-4 flex flex-wrap gap-1 rounded-2xl bg-teal-50 p-1">{(['all',...Object.keys(directions)] as (Direction|'all')[]).map(d=><button key={d} aria-pressed={d===direction} onClick={()=>select(d)} className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold ${d===direction?'bg-teal-900 text-white':'text-teal-900'}`}>{d==='all'?t("Tất cả"):directions[d].map(name=>t(name)).join(' → ')}</button>)}</div>
     <p className="mb-3 text-sm port-source">{reference ? <strong>{vi ? 'Lịch tham khảo — chưa xác nhận với cảng' : 'Reference timetable — not confirmed by the port'}</strong> : current && <a className="underline" href={current.sourceType==='live-agency'?'https://vetau.saomaifly.com/ly-son/':'https://cangsaky.com.vn/#Lich-chay-tau'} target="_blank" rel="noopener noreferrer">{t(current.sourceName)} ↗</a>}{checked && ' ' + t("· Cập nhật lúc {} (giờ Việt Nam)", vnClock(Date.parse(checked)).time)}</p>
     <p role="status">{errorText && <>{errorText}{' '}</>}{status}</p>
@@ -72,5 +83,5 @@ export function FerryBoard() {
       </li>
     })}</ul> : <ul className="grid gap-3">{trips.map(({trip,direction:d},i)=><FerryTicket key={`${d}-${i}`} trip={trip} direction={d} day={day} timing={['Tạm hoãn','Trễ giờ'].includes(trip.status) ? undefined : timing(trip.departureTime)}/>)}</ul>}
     <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-teal-900/15 pt-4"><div><strong>{t("Cảng Sa Kỳ")}</strong><p className="text-sm">{t("Xã Bình Châu, H. Bình Sơn · Cách TP. Quảng Ngãi khoảng 20 km")}</p></div><a className="button button-soft" href="https://www.google.com/maps/search/?api=1&query=C%E1%BA%A3ng+Sa+K%E1%BB%B3+Qu%E1%BA%A3ng+Ng%C3%A3i" target="_blank" rel="noopener noreferrer"><MapPin size={16}/> {t("Xem vị trí cảng")}</a></div>
-  </div></section>
+  </div>
 }

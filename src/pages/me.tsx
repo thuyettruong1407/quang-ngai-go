@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { planLabels, usePlan } from '../lib/plan'
 import { useState } from 'react'
 import { AboutTeam, FavoriteList, PrivacyNote, ProfileName } from '../features/profile/sections'
+import { VoucherShelf } from '../features/offers/pages'
 
 export function MePage() {
   const { t } = useLocale()
@@ -12,7 +13,9 @@ export function MePage() {
   const pwa = usePwa()
   const tier = usePlan()
   const [revision, refresh] = useState(0)
-  return <section className="container food-page"><header className="food-heading profile-heading"><ProfileName key={revision} /><Link className="food-link" to="/uu-dai">{t("Gói")} {t(planLabels[tier])} {t("· Ưu đãi & Premium →")}</Link></header><FavoriteList /><h2 className="food-count">{t("Nhật ký chuyến đi")}</h2><Journal key={revision} />
+  return <section className="container food-page"><header className="food-heading profile-heading"><ProfileName key={revision} /><Link className="food-link" to="/uu-dai">{t("Gói")} {t(planLabels[tier])} {t("· Ưu đãi & Premium →")}</Link></header>
+    <section className="food-panel offers profile-vouchers"><VoucherShelf tier={tier} /></section>
+    <FavoriteList /><h2 className="food-count">{t("Nhật ký chuyến đi")}</h2><Journal key={revision} />
     <section className="food-panel"><h2>{t("Thêm ra màn hình chính")}</h2>{pwa.installed ? <p>{t("Ứng dụng đang ở chế độ đã cài.")}</p> : pwa.install ? <button className="button button-primary" onClick={installApp}>{t("Cài Quảng Ngãi GO")}</button> : <p>{t("Trên iPhone, mở Safari → Chia sẻ → Thêm vào Màn hình chính. Trên Android hoặc máy tính, chọn Cài ứng dụng trong menu trình duyệt nếu có.")}</p>}</section>
     <AboutTeam /><PrivacyNote onReset={() => refresh(n => n + 1)} /></section>
 }

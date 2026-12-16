@@ -40,7 +40,7 @@ function QrDialog({ voucher, close }: { voucher: Voucher; close: () => void }) {
   </Modal>
 }
 
-function VoucherShelf({ tier }: { tier: Tier }) {
+export function VoucherShelf({ tier }: { tier: Tier }) {
   const { t } = useLocale()
 
   const { rows: vouchers, used, loading, error: loadError } = useVouchers()

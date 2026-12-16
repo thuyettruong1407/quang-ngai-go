@@ -106,6 +106,20 @@ service cloud.firestore {
    allow get: if true;
    allow create, update: if admin() && validAds();
   }
+  match /festivals/{id} {
+   function validFestival() {
+    let d = request.resource.data;
+    return d.keys().hasOnly(['id','name','location','startDate','endDate','visible'])
+      && d.id == id && d.name is string && d.name.size() > 0 && d.name.size() <= 160
+      && d.location is string && d.location.size() > 0 && d.location.size() <= 200
+      && d.startDate is string && d.startDate.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+      && d.endDate is string && d.endDate.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+      && d.endDate >= d.startDate && d.visible is bool;
+   }
+   allow read: if resource.data.visible == true || admin();
+   allow create, update: if admin() && validFestival();
+   allow delete: if admin();
+  }
   match /ferry_schedules/{id} {
    function validFerry() {
     let d = request.resource.data;

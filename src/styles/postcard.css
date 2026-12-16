@@ -76,9 +76,14 @@ html:has(.language-dialog[open]) { overflow:hidden }
 .highlights p { max-width:80%; font-size:.925rem }
 .highlights svg:first-child { position:absolute; width:92px; height:92px; right:-9px; bottom:0; stroke-width:1.15; opacity:.16; transform:rotate(-12deg) }
 .highlights svg:last-child { position:absolute; top:22px; right:20px; width:20px }
-.season-guide>.season-head,.trip .trip-hero,.premium-strip.container,.wx .wx-now { border:0; border-radius:20px }
+.season-guide>.season-head,.trip .trip-hero,.premium-strip.container,.wx .wx-now,.festival-heading,.ferry-heading { border:0; border-radius:20px }
 .season-guide.container .season-head { background:var(--sky); padding:var(--inset) }
 .season-guide.container .season-head .button { margin-top:18px }
+.festival-heading,.ferry-heading { min-height:148px; padding:var(--inset); align-items:center; margin-bottom:18px; box-shadow:var(--shadow-card); cursor:pointer }
+.festival-heading { background:var(--sky) }
+.ferry-heading { background:var(--color-leaf-soft) }
+.festival-heading h2,.ferry-heading h2 { margin:0; font-size:clamp(22px,5vw,32px) }
+.festival-heading:focus-visible,.ferry-heading:focus-visible { outline:3px solid #176597; outline-offset:3px }
 .premium-strip.container { align-items:center; margin-block:28px; color:var(--color-ink); box-shadow:none }
 .ad-section { margin-block:30px }
 .ad-section summary { margin-left:auto; width:fit-content; color:var(--color-muted); font-size:.875rem }

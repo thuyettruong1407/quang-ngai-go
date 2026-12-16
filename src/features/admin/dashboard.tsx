@@ -28,6 +28,7 @@ const tabs = [
   'Quản lý Lịch tàu',
   'Quản lý Quảng cáo',
   'Duyệt Blog Du lịch',
+  'Quản lý Lễ hội',
 ]
 function Overview() {
   const { t } = useLocale()
@@ -263,7 +264,7 @@ export default function Dashboard() {
             >{t("Đẩy dữ liệu mẫu lên Firebase")}</button>
             <p>{t(msg)}</p>
           </>
-        ) : tab === 8 ? <BlogAdmin/> : tab === 7 ? <AdsAdmin/> : tab === 6 ? <FerryAdmin/> : tab === 5 ? (
+        ) : tab === 9 ? <Editor table="festivals" /> : tab === 8 ? <BlogAdmin/> : tab === 7 ? <AdsAdmin/> : tab === 6 ? <FerryAdmin/> : tab === 5 ? (
           <Moderation />
         ) : tab === 3 ? (
           <>

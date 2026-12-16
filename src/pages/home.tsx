@@ -1,5 +1,6 @@
 import { FerryBoard } from '../features/ferry/ferry-board'
-import { ArrowRight, Utensils, Waves, Mountain, Landmark, Search, Soup, CalendarDays } from 'lucide-react'
+import { FestivalBoard } from '../features/festivals/festival-board'
+import { ArrowRight, Utensils, Waves, Mountain, Landmark, Search } from 'lucide-react'
 import { Promotion } from '../components/home/promotion'
 import { AdPlaylistPlayer } from '../features/ads/AdPlaylistPlayer'
 import { useAds } from '../features/ads/store'
@@ -57,12 +58,9 @@ export function HomePage() {
       <div className="eateries-grid">{eateries.map(eatery => <EateryCard key={eatery.id} eatery={eatery} />)}</div>
     </section>}
     {!catalogLoading && !hasResults && !placesError && <section role="status" className="home-empty container"><Search/><h2>{t('Chưa tìm thấy điều bạn muốn')}</h2><p>{t('Thử tìm “Lý Sơn”, “biển” hoặc “don” nhé.')}</p><button className="button button-soft" onClick={() => setQuery('')}>{t('Xóa tìm kiếm')}</button></section>}
-    <div className="container highlights">
-      <Link to="/diem-den?loai=culture"><CalendarDays/><small>{vi ? 'Lễ hội & văn hóa' : 'Festivals & culture'}</small><h2>{vi ? 'Mùa lễ hội cầu ngư' : 'Fishing village festivals'}</h2><p>{vi ? 'Tìm hiểu đời sống làng chài và văn hóa miền biển.' : 'Discover fishing traditions along the coast.'}</p><ArrowRight/></Link>
-      <Link to="/an-gi?loai=dac-san"><Soup/><small>{vi ? 'Đặc sản địa phương' : 'Local specialities'}</small><h2>{vi ? 'Vị Quảng mang về' : 'A taste of Quảng Ngãi'}</h2><p>{vi ? 'Từ tỏi Lý Sơn đến kẹo gương giòn tan.' : 'From Lý Sơn garlic to crunchy peanut candy.'}</p><ArrowRight/></Link>
-    </div>
     <section className="container home-section"><div className="home-section-heading"><div><p className="eyebrow">QUẢNG NGÃI GO · BLOG</p><h2>{t('Blog Du lịch')}</h2></div><Link className="section-link" to="/blog">{vi ? 'Đọc & chia sẻ câu chuyện' : 'Read & share stories'} <ArrowRight size={16} /></Link></div></section>
     <SeasonGuide />
+    <FestivalBoard />
     {tier !== 'premium' && !ads && source !== 'loading' && <Promotion />}
     <FerryBoard />
     <footer className="container home-footer"><strong>Quảng Ngãi GO</strong><Link to="/ban-do">{t('Bản đồ')}</Link><Link to="/lich-trinh">{t('Lịch trình')}</Link><Link to="/toi">{t('Nhật ký chuyến đi')}</Link></footer>

@@ -10,8 +10,10 @@ import { categoryLabels } from '../../data/map-catalog'
 import { itineraries } from '../../data/itineraries'
 import { vouchers } from '../../data/vouchers'
 import { dishKinds } from '../../data/eateries'
+import { parseSpecialFestival } from '../../lib/festivals'
 
 const templates: Record<string, DocumentData> = {
+  festivals: { name: '', location: 'Quảng Ngãi', startDate: '', endDate: '' },
   places: {
     ...Object.fromEntries(Object.entries(destinations[0]).filter(([key]) => key !== 'cues' && key !== 'sources')),
     audioUrl: destinations[0].audioUrl ?? '',
@@ -38,6 +40,9 @@ const templates: Record<string, DocumentData> = {
   },
 }
 const labels: Record<string, string> = {
+  location: 'Địa điểm / phạm vi',
+  startDate: 'Ngày bắt đầu (YYYY-MM-DD)',
+  endDate: 'Ngày kết thúc (YYYY-MM-DD)',
   name: 'Tên',
   visible: 'Công khai',
   adminUnitId: 'Địa chỉ hành chính',
@@ -269,6 +274,8 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
     if (!draft || !db) return
     try {
       const d = { ...draft }
+      if (table === 'festivals' && !parseSpecialFestival(d))
+        throw Error('Cần tên, địa điểm và ngày hợp lệ dạng YYYY-MM-DD; ngày kết thúc phải từ ngày bắt đầu trở đi.')
       if (d.adminUnitId)
         d.area = adminUnits.find((u) => String(u.code) === d.adminUnitId)?.name
       if (
