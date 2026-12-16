@@ -48,6 +48,22 @@ Bài UI cần Playwright Python, Google Chrome và cổng 4179 trống. Bài qu�
 
 ## Dữ liệu và quyền
 
+### Kho voucher
+
+- `vouchers.premium` hiện có là nguồn phân loại: `false` = `free`, `true` = `premium`. Không thêm hệ thống Premium hoặc migration dữ liệu. Voucher thiếu kiểu boolean hợp lệ bị từ chối cho người dùng.
+- Kho dùng truy vấn `visible == true` và `premium == false` cho Free; Premium truy vấn `premium in [false, true]`. Security Rules kiểm tra hồ sơ `plan`, `premiumExpireAt`, `locked` theo giờ máy chủ cho mọi truy vấn/đọc theo ID. Không có REST API voucher riêng.
+- Mã nằm riêng ở `voucherCodes/{id}`. Lấy mã yêu cầu đăng nhập, tài khoản không khóa, quyền tương ứng, còn lượt và còn hạn theo ngày Việt Nam. Kho không dùng phiếu mẫu hoặc snapshot cache để hiển thị phiếu/mã.
+- Đổi tại quầy vẫn do admin xác nhận bằng transaction. Cần **UID khách hàng** xuất trình trong kho, ngoài mã phiếu; giữ hai lịch sử `redemptions`, `voucherRedemptions` và bổ sung `uid` cho lượt mới. Thêm `users/{uid}/voucherUses/{voucherId}` với `voucher`, `uid`, `createdAt` để đánh dấu đã sử dụng cho tài khoản; bản ghi bất biến và Rules kiểm tra Premium của khách, hạn dùng và giảm số lượng trong cùng transaction. Một tài khoản không đổi lại cùng phiếu đã ghi nhận. Lịch sử cũ không có UID được giữ nguyên, không suy diễn người đã dùng.
+- Giao diện Premium có lọc Tất cả / Voucher thường / Voucher Premium. Free chỉ thấy voucher thường và giới thiệu gói. Khi hạ gói/đổi tài khoản, đóng QR và loại dữ liệu Premium khỏi kho hiện tại.
+- **Phát hành:** triển khai frontend và `firestore.rules` cùng đợt. Chưa triển khai Rules thì database đang chạy chưa có chính sách mới. Không cần chạy seed/migration hoặc thay đổi project thật để kiểm thử.
+
+```powershell
+firebase emulators:exec --project demo-quangngai --only 'auth,firestore' 'node tools/voucher-rules-check.mjs'
+firebase emulators:exec --project demo-quangngai --only 'auth,firestore' 'python -X utf8 tools/voucher-ui-check.py'
+```
+
+Các bài trên chỉ tạo dữ liệu trong emulator. UI dùng Playwright Python và Microsoft Edge, cổng 4192. Bài `m9-offers-check.py` cũ kiểm tra phiếu demo trước đây; không dùng cho kho bảo mật mới.
+
 Catalog công khai dùng `visible == true`; dashboard đọc cả bản ẩn. Mã voucher nằm riêng ở `voucherCodes`; policy kiểm gói và thời hạn Premium theo giờ máy chủ. Một người viết một review cho một ghim. Điểm QN GO tính từ review hiện còn, không phụ thuộc tài trợ. Check-in của thiết bị là **yêu cầu xác nhận**, không là bằng chứng chống giả GPS; chỉ admin phê duyệt vào hồ sơ. Khóa trong dashboard là khóa quyền ghi của ứng dụng, không phải xóa danh tính Firebase Authentication.
 
 Ảnh và âm thanh công khai có thể được tải về. Ẩn một điểm không thu hồi các bản sao đã tải. Ảnh nhật ký cá nhân của bản trước vẫn ở thiết bị; không tự động tải dữ liệu cá nhân cũ lên Firebase. Recap là trang chia sẻ, không dựng video. Gói PWA cũ vẫn cache bốn bài MP3 mẫu; media mới từ Cloudinary cần mạng nếu chưa tải riêng.

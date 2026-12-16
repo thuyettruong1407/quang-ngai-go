@@ -4,7 +4,7 @@ import { destinations } from '../data/destinations'
 import { eateries, type Eatery } from '../data/eateries'
 import { mapCatalog } from '../data/map-catalog'
 import { itineraries } from '../data/itineraries'
-import { vouchers } from '../data/vouchers'
+import { useVouchers } from './voucher-store'
 import { adminUnits } from '../data/admin-units'
 import { useRows } from './cloud'
 import { db } from './firebase'
@@ -81,7 +81,7 @@ function withPlaceAliases<T extends Record<string, unknown>>(row: T) {
 export const usePlaces = () => useRows('places', destinations)
 export const usePartners = () => useRows('eateries', partners)
 export const useTrips = () => useRows('itineraries', itineraries)
-export const useVouchers = () => useRows('vouchers', vouchers)
+export { useVouchers }
 export function usePins() {
   const { rows: p } = usePlaces(),
     { rows: e } = usePartners()

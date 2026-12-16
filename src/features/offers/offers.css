@@ -19,3 +19,11 @@
 .offer-dialog svg,.offer-dialog code { display:block; margin:12px auto; }
 .offer-dialog code { font-weight:700; letter-spacing:.08em; user-select:all; }
 .offer-dialog button { margin:4px; }
+.voucher-filters { display:flex; gap:8px; overflow-x:auto; padding-block:8px; }
+.voucher-filters button { flex-shrink:0; border:1px solid var(--color-line); }
+.voucher-filters button[aria-pressed="true"] { background:var(--color-leaf-dark); color:var(--color-white); }
+.offer-ticket-premium { border-color:#b58a28; border-top:4px solid #b58a28; background:linear-gradient(145deg,#fff9e7,var(--color-white) 70%); }
+.voucher-state { font-size:14px; font-weight:600; }
+.voucher-account { overflow-wrap:anywhere; font-size:13px; }
+.voucher-promo { margin-block:16px; border-left:4px solid var(--color-sun); }
+.offers button:focus-visible,.offers a:focus-visible { outline:3px solid var(--color-leaf); outline-offset:3px; }

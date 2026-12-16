@@ -6,7 +6,8 @@ import { Ticket } from 'lucide-react'
 import { voucherStatus, type Voucher } from '../../data/vouchers'
 import { useVouchers } from '../../lib/catalog'
 import { db } from '../../lib/firebase'
-import {doc,getDoc} from 'firebase/firestore'
+import { useSession } from '../../lib/session'
+import { doc, getDocFromServer } from 'firebase/firestore'
 import { planLabels, savePlan, usePlan, type Tier } from '../../lib/plan'
 import './offers.css'
 
@@ -42,24 +43,47 @@ function QrDialog({ voucher, close }: { voucher: Voucher; close: () => void }) {
 function VoucherShelf({ tier }: { tier: Tier }) {
   const { t } = useLocale()
 
-  const {rows:vouchers}=useVouchers(),[error,status]=useState('')
-  async function reveal(v:Voucher){try{if(!db){select(v);return}const snap=await getDoc(doc(db,'voucherCodes',v.id));if(!snap.exists())throw Error('Chưa cấp mã phiếu.');select({...v,code:snap.data().code});status('')}catch{status('Không lấy được mã. Kiểm tra kết nối, thời hạn và quyền của gói.')}}
+  const { rows: vouchers, used, loading, error: loadError } = useVouchers()
+  const { user } = useSession()
+  const [error, status] = useState('')
+  const [filter, setFilter] = useState<'all' | 'free' | 'premium'>('all')
+  const [busy, setBusy] = useState(false)
+  const mounted = useRef(true)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  async function reveal(v: Voucher) {
+    if (!db || !user || busy) { status('Đăng nhập để lấy mã voucher.'); return }
+    setBusy(true)
+    status('')
+    try {
+      const snap = await getDocFromServer(doc(db, 'voucherCodes', v.id))
+      if (!snap.exists() || typeof snap.data().code !== 'string' || !snap.data().code) throw Error('Chưa cấp mã phiếu.')
+      if (mounted.current) select({ ...v, code: snap.data().code })
+    } catch { if (mounted.current) status('Không lấy được mã. Kiểm tra kết nối, thời hạn và quyền của gói.') }
+    finally { if (mounted.current) setBusy(false) }
+  }
   const [selected, select] = useState<Voucher | null>(null)
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const refresh = () => setNow(new Date())
-    const midnight = new Date(now); midnight.setHours(24, 0, 0, 0)
-    const timer = window.setTimeout(refresh, Math.max(0, midnight.getTime() - Date.now()))
+    const timer = window.setInterval(refresh, 1000)
     window.addEventListener('focus', refresh)
-    return () => { clearTimeout(timer); window.removeEventListener('focus', refresh) }
-  }, [now])
+    return () => { clearInterval(timer); window.removeEventListener('focus', refresh) }
+  }, [])
   return <section><h2>{t('Kho voucher')}</h2><p>{t("Chọn một phiếu còn hạn để xem mã QR hoặc sao chép mã chữ.")}</p>
-    <p role="status">{t(error)}</p><div className="offer-grid">{vouchers.map(v => {
+    {user && <p className="voucher-account">{t('UID xuất trình tại quầy:')} <code>{user.uid}</code></p>}
+    {tier === 'premium' ? <div className="voucher-filters" role="group" aria-label={t('Lọc voucher')}>
+      {(['all', 'free', 'premium'] as const).map(value => <button key={value} className="offer-secondary" aria-pressed={filter === value} onClick={() => setFilter(value)}>{t(value === 'all' ? 'Tất cả' : value === 'free' ? 'Voucher thường' : 'Voucher Premium')}</button>)}
+    </div> : <aside className="offer-box voucher-promo"><strong>Premium · Quảng Ngãi GO</strong><p>{t('Mở thêm quyền lợi voucher độc quyền khi nâng cấp tài khoản.')}</p><Link to="/uu-dai/mua-goi">{t('Tìm hiểu gói Premium')} →</Link></aside>}
+    <p role="status" aria-live="polite">{t(error || loadError || (loading ? 'Đang tải kho voucher…' : ''))}</p>
+    {!loading && !loadError && !vouchers.filter(v => filter === 'all' || (filter === 'premium') === v.premium).length && <p>{t('Chưa có voucher trong mục này.')}</p>}
+    <div className="offer-grid" aria-busy={loading}>{vouchers.filter(v => filter === 'all' || (filter === 'premium') === v.premium).map(v => {
       const state = voucherStatus(v, tier, now)
-      return <article className="offer-ticket" key={v.id}><small><Ticket size={16} /> {v.premium ? 'Premium' : t("Miễn phí")} · {db?t("Phiếu ưu đãi"):t("Phiếu mẫu")}</small><h3>{t(v.title)}</h3><p>{t(v.area)}</p>
-        <div><time dateTime={v.expires}>{t("Hạn:")} {v.expires.split('-').reverse().join('/')}</time><button disabled={state !== 'available'} className="offer-secondary" onClick={() => { setNow(new Date()); void reveal(v) }}>{state === 'expired' ? t("Hết hạn") : state === 'locked' ? t("Dành cho Premium") : t("Xem QR")}</button></div>
+      const redeemed = used.includes(v.id)
+      return <article className={`offer-ticket${v.premium ? ' offer-ticket-premium' : ''}`} key={v.id}><small><Ticket size={16} /> {v.premium ? 'Premium' : t('Voucher thường')}</small><h3>{t(v.title)}</h3><p>{t(v.area)}</p>
+        <p className="voucher-state">{t(redeemed ? 'Đã sử dụng' : state === 'expired' ? 'Hết hạn' : 'Chưa sử dụng')}</p>
+        <div><time dateTime={v.expires}>{t("Hạn:")} {v.expires.split('-').reverse().join('/')}</time><button disabled={busy || redeemed || state !== 'available' || v.quantity === 0} className="offer-secondary" onClick={() => { setNow(new Date()); void reveal(v) }}>{t(redeemed ? 'Đã sử dụng' : state === 'expired' ? 'Hết hạn' : v.quantity === 0 ? 'Hết lượt' : busy ? 'Đang lấy mã…' : 'Xem QR')}</button></div>
       </article>
-    })}</div>{selected && voucherStatus(selected, tier, now) === 'available' && <QrDialog voucher={selected} close={() => select(null)} />}
+    })}</div>{selected && !loading && !loadError && vouchers.some(v => v.id === selected.id && v.quantity !== 0) && !used.includes(selected.id) && voucherStatus(selected, tier, now) === 'available' && <QrDialog voucher={selected} close={() => select(null)} />}
   </section>
 }
 
@@ -75,10 +99,10 @@ function CompareTable() {
 }
 export function OffersPage() {
   const { t } = useLocale()
-
+  const { user } = useSession()
   const tier = usePlan()
   return <article className="container offers"><header className="offer-heading"><p className="eyebrow">{t("SỔ PHIẾU QUẢNG NGÃI GO")}</p><h1>{t("Ưu đãi & Premium")}</h1><p>{db?t("Gói tài khoản:"):t("Gói trên máy này:")} <strong>{t(planLabels[tier])}</strong></p><Link className="button button-primary" to="/uu-dai/mua-goi">{tier === 'free' ? t("Tìm hiểu gói Premium") : t("Quản lý gói")}</Link></header>
-    <VoucherShelf key={tier} tier={tier} /><CompareTable /></article>
+    <VoucherShelf key={`${user?.uid ?? 'guest'}:${tier}`} tier={tier} /><CompareTable /></article>
 }
 export function CheckoutPage() {
   const { t } = useLocale()

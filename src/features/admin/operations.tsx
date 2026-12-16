@@ -66,23 +66,33 @@ export function Redeem() {
             const v = doc(db!, 'vouchers', id),
               c = doc(db!, 'voucherCodes', id),
               detail = (await t.get(v)).data(),
-              code = (await t.get(c)).data()?.code
+              code = (await t.get(c)).data()?.code,
+              uid = String(data.get('uid')).trim(),
+              customer = (await t.get(doc(db!, 'users', uid))).data(),
+              use = doc(db!, 'users', uid, 'voucherUses', id),
+              previous = await t.get(use),
+              expires = Date.parse(detail?.expires + 'T23:59:59.999+07:00')
             if (
               !detail ||
               !code ||
               code !== String(data.get('code')).trim() ||
               !detail.visible ||
               !(detail.quantity > 0) ||
-              Date.now() >= Date.parse(detail.expires + 'T23:59:59.999+07:00')
+              !Number.isFinite(expires) || Date.now() > expires ||
+              !customer || customer.locked || previous.exists() ||
+              (detail.premium !== false && !(detail.premium === true && ['premium_trip', 'premium_year'].includes(customer.plan) && customer.premiumExpireAt?.toMillis() > Date.now()))
             )
               throw Error('Mã không hợp lệ, hết hạn hoặc đã hết lượt.')
             t.update(v, { quantity: increment(-1) })
+            t.set(use, { voucher: id, uid, createdAt: serverTimestamp() })
             t.set(doc(collection(db!, 'redemptions')), {
               voucher: id,
+              uid,
               createdAt: serverTimestamp(),
             })
             t.set(doc(collection(db!, 'voucherRedemptions')), {
               voucher: id,
+              uid,
               createdAt: serverTimestamp(),
             })
           })
@@ -101,6 +111,7 @@ export function Redeem() {
         ))}
       </select>
       <input required placeholder={t("Mã trên phiếu QR")} name="code" />
+      <label>{t('UID tài khoản khách hàng')}<input required name="uid" pattern="[^/\s]+" maxLength={128} placeholder={t('UID khách xuất trình trong kho voucher')} /></label>
       <button>{t("Ghi nhận đổi phiếu")}</button>
       <p role="status">{t(msg)}</p>
     </form>

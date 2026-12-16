@@ -12,8 +12,30 @@ service cloud.firestore {
    allow update: if admin() || (self(uid) && active() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','avatar','savedItineraries']));
   }
   match /{catalog}/{id} {
-   allow read: if catalog in ['places','eateries','alerts','siteConfig','itineraries','vouchers'];
+   allow read: if catalog in ['places','eateries','alerts','siteConfig','itineraries'];
    allow write: if catalog in ['places','eateries','alerts','siteConfig','itineraries','vouchers','voucherCodes'] && admin();
+  }
+  function voucherAccess(v) { return v.visible == true && (v.premium == false || (v.premium == true && paid())); }
+  function voucherValid(v) {
+   let parts = v.expires.split('-');
+   return v.visible == true && v.quantity > 0
+    && request.time < timestamp.date(int(parts[0]), int(parts[1]), int(parts[2])) + duration.value(17, 'h');
+  }
+  match /vouchers/{id} {
+   allow read: if admin() || voucherAccess(resource.data);
+  }
+  match /users/{uid}/voucherUses/{id} {
+   allow read: if admin() || (self(uid) && active() && voucherAccess(get(/databases/$(database)/documents/vouchers/$(id)).data));
+   function validUse() {
+    let v = get(/databases/$(database)/documents/vouchers/$(id)).data;
+    let u = get(/databases/$(database)/documents/users/$(uid)).data;
+    return voucherValid(v) && u.locked == false
+     && (v.premium == false || (v.premium == true && u.plan in ['premium_trip','premium_year'] && u.premiumExpireAt > request.time))
+     && request.resource.data.keys().hasOnly(['voucher','uid','createdAt'])
+     && request.resource.data.voucher == id && request.resource.data.uid == uid && request.resource.data.createdAt == request.time
+     && getAfter(/databases/$(database)/documents/vouchers/$(id)).data.quantity == v.quantity - 1;
+   }
+   allow create: if admin() && validUse();
   }
   match /travel_blogs/{id} {
    function block(b) {
@@ -99,7 +121,7 @@ service cloud.firestore {
    allow delete: if admin();
   }
   match /voucherCodes/{id} {
-   allow get: if admin() || (get(/databases/$(database)/documents/vouchers/$(id)).data.visible && (!get(/databases/$(database)/documents/vouchers/$(id)).data.premium || paid()));
+   allow get: if admin() || (active() && voucherAccess(get(/databases/$(database)/documents/vouchers/$(id)).data) && voucherValid(get(/databases/$(database)/documents/vouchers/$(id)).data) && !exists(/databases/$(database)/documents/users/$(request.auth.uid)/voucherUses/$(id)));
   }
   match /reviews/{id} {
    function valid() { let d=request.resource.data; return active() && d.keys().hasOnly(['uid','point','stars','comment','photo','author','checkedIn','updatedAt']) && d.uid == request.auth.uid && id == d.point+'_'+d.uid && d.point is string && d.stars is int && d.stars >= 1 && d.stars <= 5 && d.comment is string && d.comment.size() <= 1000 && d.photo is string && d.author is string && d.author.size() <= 160 && d.checkedIn == (d.point in profile().visitedPlaces) && d.updatedAt == request.time && (exists(/databases/$(database)/documents/places/$(d.point)) || exists(/databases/$(database)/documents/eateries/$(d.point))); }
