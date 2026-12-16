@@ -6,6 +6,7 @@ import './player.css'
 
 type Props = { config: AdsConfig; preview?: boolean }
 type Position = 'inline' | 'left' | 'right' | 'preview'
+const REOPEN_DELAY_MS = 2 * 60 * 1000
 
 function watchSize(notify: () => void) {
   window.addEventListener('resize', notify)
@@ -37,6 +38,7 @@ function Playlist({ config, items, ...layout }: Layout & { items: Ad[] }) {
   const [step, setStep] = useState(0)
   const [closing, close] = useState(false)
   const [finished, finish] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
   const hidden = useSyncExternalStore(watchTab, () => document.hidden)
   const failures = useRef(0)
   const index = step % items.length
@@ -50,20 +52,38 @@ function Playlist({ config, items, ...layout }: Layout & { items: Ad[] }) {
     const id = setTimeout(() => finish(true), 240)
     return () => clearTimeout(id)
   }, [closing])
-  if (finished) return null
-  return <Slide key={step} {...layout} config={config} ad={items[index]} next={next}
+
+  // A manual close is temporary. Keep the player mounted while hidden so it
+  // can come back without forcing the page to reload or changing its layout.
+  useEffect(() => {
+    if (!finished || !dismissed) return
+    const id = setTimeout(() => {
+      failures.current = 0
+      setStep(0)
+      close(false)
+      setDismissed(false)
+      finish(false)
+    }, REOPEN_DELAY_MS)
+    return () => clearTimeout(id)
+  }, [dismissed, finished])
+
+  const dismiss = useCallback(() => {
+    setDismissed(true)
+    close(true)
+  }, [])
+  return <Slide {...layout} config={config} ad={items[index]} cycle={step} next={next}
     hidden={hidden} closing={closing} counter={`${index + 1}/${items.length}`}
-    dismiss={() => close(true)} hasNext={items.length > 1}
+    dismiss={dismiss} hasNext={items.length > 1}
     previous={items.length > 1 && (config.loop || index > 0) ? () => setStep(step ? step - 1 : items.length - 1) : undefined} />
 }
 
 type SlideProps = Layout & {
-  ad: Ad; closing: boolean; hidden: boolean; hasNext: boolean; counter: string
+  ad: Ad; cycle: number; closing: boolean; hidden: boolean; hasNext: boolean; counter: string
   previous?: () => void
   next: (failed?: boolean) => void; dismiss: () => void
 }
 
-function Slide({ ad, config, positions, width, closing, hidden, previous, next, hasNext, dismiss, counter }: SlideProps) {
+function Slide({ ad, config, positions, width, cycle, closing, hidden, previous, next, hasNext, dismiss, counter }: SlideProps) {
   const { lang, t } = useLocale()
   const vi = lang === 'vi'
   const video = ad.mediaType === 'video'
@@ -80,6 +100,19 @@ function Slide({ ad, config, positions, width, closing, hidden, previous, next, 
   const title = (vi ? ad.titleVi : ad.titleEn) || ad.titleVi || ad.titleEn
   const subtitle = (vi ? ad.subtitleVi : ad.subtitleEn) || ad.subtitleVi || ad.subtitleEn
   const badge = (vi ? ad.badgeVi : ad.badgeEn) || ad.badgeVi || ad.badgeEn || t('Tài trợ')
+
+  useEffect(() => {
+    remaining.current = ad.durationSeconds * 1000
+    let active = true
+    queueMicrotask(() => {
+      if (!active) return
+      fail(false)
+      loaded(false)
+      update(0)
+      mute(true)
+    })
+    return () => { active = false }
+  }, [ad.durationSeconds, ad.id, cycle])
 
   useEffect(() => {
     if (paused) return
@@ -129,7 +162,7 @@ function Slide({ ad, config, positions, width, closing, hidden, previous, next, 
             if (!i && full && v.duration) update(v.currentTime / v.duration)
           }} /> : <>
           <div className="ad-bleed" aria-hidden="true" style={{ backgroundImage: `url(${JSON.stringify(ad.mediaUrl)})` }} />
-          <img src={ad.mediaUrl} alt="" onLoad={() => !i && loaded(true)} onError={() => !i && fail(true)} />
+          <img src={ad.mediaUrl} alt="" decoding="async" onLoad={() => !i && loaded(true)} onError={() => !i && fail(true)} />
         </>}
         <small className="ad-badge">{t('Tài trợ')}</small>
         {video && <button className="ad-sound" type="button" aria-label={muted ? (vi ? 'Bật tiếng' : 'Unmute') : (vi ? 'Tắt tiếng' : 'Mute')}

@@ -9,6 +9,7 @@
   overflow: hidden;
   min-width: 0;
   max-width: 100%;
+  contain: layout;
   background: var(--paper);
   color: var(--color-leaf-dark);
   border: 1px solid var(--edge);
@@ -150,6 +151,7 @@
 @media (hover: none), (pointer: coarse) {
   .ad-card.ad-player button { width: 42px; height: 42px; }
   .ad-count { display: none; }
+  .ad-player .ad-media :is(img,video), .ad-player .ad-face > * { animation: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .ad-player .ad-media :is(img,video), .ad-player .ad-face > * { animation: ad-in 360ms cubic-bezier(.22,.7,.25,1); }
