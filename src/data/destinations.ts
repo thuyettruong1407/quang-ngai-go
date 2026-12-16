@@ -30,7 +30,7 @@ export const destinations: Destination[] = meta.map(([id,name,area,kind,tags,pri
   const formerNames = aliases[id] ?? [area]
   return {
     id,name,area:address,kind,coordinates:sampleCoordinates[id],tags:[...tags,...formerNames],blurb,coverUrl:mediaId ? `${base}-0.webp` : null,
-    ticket:{label:price},hours:{label:hours},audioUrl:mediaId ? `${base}.mp3` : null,
+    ticket:{label:price},hours:{label:hours},audioUrl:mediaId ? `${base}.mp3` : null,audioUrlEn:null,
     transcript:lines.length ? lines.map(line => line[1]).join('\n\n') : blurb,
     cues:orderedCues(lines.map(([caption],i) => ({caption,atSec:cueTimes[i],imageUrl:`${base}-${i}.webp`}))),
     region, category, adminUnitId, formerNames, mountainPass: id === 'mang-den',

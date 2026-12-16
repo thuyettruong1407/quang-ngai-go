@@ -13,6 +13,7 @@ export type Destination = Omit<FeaturedPlace, 'imageUrl'> & {
   ticket: { label: string; note?: string }
   hours: { label: string; note?: string }
   audioUrl: string | null
+  audioUrlEn?: string | null
   cues: ImageCue[]
   transcript: string
   transcriptEn?: string

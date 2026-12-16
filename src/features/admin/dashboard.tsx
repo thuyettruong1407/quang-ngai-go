@@ -55,7 +55,7 @@ function Overview() {
               (u) => u.plan !== 'free' && u.premiumExpireAt?.toMillis() > now,
             ).length,
           ],
-          ['Điểm có audio', places.rows.filter((p) => p.audioUrl).length],
+            ['Điểm có audio', places.rows.filter((p) => p.audioUrl || p.audioUrlEn).length],
           ['Đối tác tài trợ', partners.rows.filter((p) => p.sponsored).length],
           [
             'Đánh giá trong 7 ngày',

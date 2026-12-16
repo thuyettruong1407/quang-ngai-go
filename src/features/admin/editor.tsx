@@ -17,6 +17,7 @@ const templates: Record<string, DocumentData> = {
   places: {
     ...Object.fromEntries(Object.entries(destinations[0]).filter(([key]) => key !== 'cues' && key !== 'sources')),
     audioUrl: destinations[0].audioUrl ?? '',
+    audioUrlEn: destinations[0].audioUrlEn ?? '',
     transcriptEn: '',
     formerNames: destinations[0].formerNames ?? [],
   },
@@ -56,6 +57,7 @@ const labels: Record<string, string> = {
   dish: 'Món nổi bật',
   imageUrl: 'Ảnh',
   audioUrl: 'File thuyết minh',
+  audioUrlEn: 'File thuyết minh (English)',
   coverUrl: 'Ảnh bìa',
   transcript: 'Bản chữ',
   transcriptEn: 'English Narration',
@@ -194,7 +196,7 @@ function Field({
   const numeric =
       typeof v === 'number' ||
       ['googleRating', 'googleReviewCount', 'priceVnd'].includes(k),
-    media = ['audioUrl', 'coverUrl', 'imageUrl'].includes(k)
+    media = ['audioUrl', 'audioUrlEn', 'coverUrl', 'imageUrl'].includes(k)
   return (
     <label>
       {t(title)}
@@ -231,13 +233,13 @@ function Field({
         <input
           aria-label={t("Tải {}", title)}
           type="file"
-          accept={k === 'audioUrl' ? 'audio/*' : 'image/*'}
+          accept={k === 'audioUrl' || k === 'audioUrlEn' ? 'audio/*' : 'image/*'}
           onChange={async (e) => {
             const f = e.target.files?.[0]
             if (!f) return
             try {
               status('Đang tải…')
-              change(await upload(f, `catalog/${table}`, k === 'audioUrl'))
+              change(await upload(f, `catalog/${table}`, k === 'audioUrl' || k === 'audioUrlEn'))
               status('Đã tải tệp.')
             } catch (e) {
               status((e as Error).message)
