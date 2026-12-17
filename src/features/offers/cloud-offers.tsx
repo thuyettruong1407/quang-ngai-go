@@ -28,7 +28,7 @@ export function PremiumBanner() {
         <h2>{config?.title || t("Đi trọn rừng – biển – đảo, không quảng cáo")}</h2>
         <p>
           {config?.body ||
-            t("Lịch trình không giới hạn và tự chỉnh sửa, quản lý chi phí, cảnh báo thời tiết theo lịch, voucher độc quyền, recap chuyến đi, tải dùng ngoại tuyến. 49.000đ / chuyến 7 ngày hoặc 149.000đ / năm.")}
+            t("Lịch trình không giới hạn và tự chỉnh sửa, quản lý chi phí, cảnh báo thời tiết theo lịch, voucher độc quyền, recap chuyến đi, tải dùng ngoại tuyến. 39.000đ / 7 ngày hoặc 119.000đ / 1 tháng.")}
         </p>
       </div>
       <Link className="cloud-action" to="/uu-dai">{t("Nâng cấp Premium →")}</Link>
@@ -54,12 +54,12 @@ export function Transfer() {
   const { t } = useLocale()
 
   const { profile } = useSession(),
-    [annual, set] = useState(false),
+    [monthly, set] = useState(false),
     [msg, status] = useState('')
   const bin = import.meta.env.VITE_BANK_BIN,
     acct = import.meta.env.VITE_BANK_ACCOUNT,
-    amount = annual ? 149000 : 49000
-  const memo = `QNGO ${profile?.uid ?? ''} ${annual ? 'Y' : 'T'}`
+    amount = monthly ? 119000 : 39000
+  const memo = `QNGO ${profile?.uid ?? ''} ${monthly ? 'M' : 'T'}`
   return (
     <article className="container food-page cloud-form">
       <h1>{t("Nâng cấp Premium")}</h1>
@@ -67,9 +67,9 @@ export function Transfer() {
         <Account label={t("Đăng nhập để nâng cấp")} />
       ) : (
         <>
-          <label>{t("Gói")}<select onChange={(e) => set(e.target.value === 'year')}>
-              <option value="trip">{t("7 ngày · 49.000đ")}</option>
-              <option value="year">{t("1 năm · 149.000đ")}</option>
+          <label>{t("Gói")}<select onChange={(e) => set(e.target.value === 'month')}>
+              <option value="trip">{t("7 ngày · 39.000đ")}</option>
+              <option value="month">{t("1 tháng · 119.000đ")}</option>
             </select>
           </label>
           {/^\d{6}$/.test(bin) && /^\d{5,24}$/.test(acct) ? (
@@ -89,7 +89,7 @@ export function Transfer() {
                   try {
                     await setDoc(doc(db!, 'premiumRequests', profile.uid), {
                       uid: profile.uid,
-                      plan: annual ? 'premium_year' : 'premium_trip',
+                      plan: monthly ? 'premium_month' : 'premium_trip',
                       status: 'pending',
                       createdAt: serverTimestamp(),
                     })

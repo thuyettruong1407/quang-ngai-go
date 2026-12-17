@@ -21,7 +21,7 @@ function subscribe(notify: () => void) {
   return () => { clearInterval(timer); window.removeEventListener('storage', onStorage); changed.removeEventListener('change', notify) }
 }
 export function usePlan():Tier { const {profile}=useSession(); const local=useSyncExternalStore(subscribe,readPlan); const expires=profile?.premiumExpireAt?.toMillis()??0; const paid=useSyncExternalStore(subscribe,()=>expires>Date.now());return db ? profile && !profile.locked && profile.plan!=='free' && paid ? 'premium':'free' : local }
-export function savePlan(tier: Tier, days: 7 | 365 = 7) {
+export function savePlan(tier: Tier, days: 7 | 30 = 7) {
   if (db) return false
   if (readPlan() === tier) return true
   try { localStorage.setItem(key, JSON.stringify({ v: 1, tier, until: tier === 'premium' ? Date.now()+days*86400000 : 0 })) } catch { return false }

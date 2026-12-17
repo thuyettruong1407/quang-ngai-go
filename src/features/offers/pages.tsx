@@ -92,9 +92,10 @@ function CompareTable() {
 
   return <section className="offer-box"><h2>{t("So sánh hai gói")}</h2><table><caption className="sr-only">{t("Quyền lợi của gói Miễn phí và Premium giả lập")}</caption><thead><tr><th scope="col">{t("Quyền lợi")}</th><th scope="col">{t("Miễn phí")}</th><th scope="col">Premium</th></tr></thead><tbody>
     {[
-      ['Thuyết minh, bản đồ, ăn gì, thời tiết', 'Có', 'Có'], ['Lịch trình', '1 mẫu liên vùng', 'Tất cả mẫu'],
-      ['Xem QR của phiếu còn hạn', 'Phiếu miễn phí', 'Tất cả phiếu'], ['Quản lý chi phí, Recap, tải lịch', 'Không', 'Có'], ['Quảng cáo', 'Có', 'Không'], ['Giá gói', '0 ₫', '49.000 ₫/7 ngày hoặc 149.000 ₫/năm'],
+      ['Thuyết minh audio', 'Không', 'Có'], ['Bản đồ, ăn gì, thời tiết', 'Có', 'Có'], ['Lịch trình', 'Thủ công', 'Thủ công và gợi ý với AI'],
+      ['Voucher', 'Voucher Basic', 'Voucher Basic và Voucher Premium'], ['Quản lý chi phí, Recap, tải lịch', 'Không', 'Có'], ['Quảng cáo', 'Có', 'Không'],
     ].map(([label, free, premium]) => <tr key={label}><th scope="row">{t(label)}</th><td>{t(free)}</td><td>{t(premium)}</td></tr>)}
+    <tr className="offer-price-row"><th scope="row">{t('Giá gói')}</th><td>{t('0 ₫')}</td><td><strong>{t('39.000 ₫/7 ngày')}</strong><span>{t(' hoặc ')}</span><strong>{t('119.000 ₫/1 tháng')}</strong></td></tr>
   </tbody></table></section>
 }
 export function OffersPage() {
@@ -109,15 +110,15 @@ export function CheckoutPage() {
 
   const tier = usePlan(), [target, setTarget] = useState<Tier | null>(null), [message, status] = useState('')
   const next = tier === 'free' ? 'premium' : 'free'
-  const [days, setDays] = useState<7 | 365>(7)
+  const [days, setDays] = useState<7 | 30>(7)
   function confirm() {
     if (target !== next) return
     const ok = savePlan(next, days)
     status(ok ? t("Đã chuyển sang {} trên máy này.", planLabels[next]) : 'Không lưu được gói trên máy này. Trạng thái gói chưa thay đổi.')
     setTarget(null)
   }
-  return <article className="container offers"><Link className="food-link" to="/uu-dai">{t("← Kho voucher")}</Link><header className="offer-heading"><p className="eyebrow">{t("QUẦY ĐỔI GÓI · GIẢ LẬP")}</p><h1>{t("Premium Quảng Ngãi GO")}</h1><p>{t("Giá minh họa:")} <strong>{t("49.000 ₫/chuyến 7 ngày hoặc 149.000 ₫/năm")}</strong>{t(". Không thu tiền, không tự động gia hạn và không yêu cầu thông tin thẻ.")}</p></header>
+  return <article className="container offers"><Link className="food-link" to="/uu-dai">{t("← Kho voucher")}</Link><header className="offer-heading"><p className="eyebrow">{t("QUẦY ĐỔI GÓI · GIẢ LẬP")}</p><h1>{t("Premium Quảng Ngãi GO")}</h1><p>{t("Giá minh họa:")} <strong>{t("39.000 ₫/7 ngày hoặc 119.000 ₫/1 tháng")}</strong>{t(". Không thu tiền, không tự động gia hạn và không yêu cầu thông tin thẻ.")}</p></header>
     <section className="offer-box"><h2>{t("Gói hiện tại:")} {t(planLabels[tier])}</h2><p>{t("Premium mở thêm lịch trình và mã QR của các phiếu Premium còn hạn. Đổi gói không ảnh hưởng nhật ký hoặc nhận xét của bạn.")}</p><button className="button button-primary" onClick={() => { status(''); setTarget(next) }}>{next === 'premium' ? t("Kích hoạt Premium (demo)") : t("Quay về miễn phí")}</button><p role="status">{t(message)}</p></section>
-    {target === next && <Modal title={t("Chuyển sang {}?", planLabels[next])} close={() => setTarget(null)}><p>{t("Không thu tiền. Chỉ lưu trên trình duyệt này.")}</p>{next === 'premium' && <label>{t("Thời hạn")} <select value={days} onChange={e => setDays(e.target.value === '365' ? 365 : 7)}><option value={7}>{t("7 ngày · 49.000 ₫")}</option><option value={365}>{t("365 ngày · 149.000 ₫")}</option></select></label>}<button className="button button-primary" onClick={confirm}>{t("Xác nhận đổi gói")}</button></Modal>}
+    {target === next && <Modal title={t("Chuyển sang {}?", planLabels[next])} close={() => setTarget(null)}><p>{t("Không thu tiền. Chỉ lưu trên trình duyệt này.")}</p>{next === 'premium' && <label>{t("Thời hạn")} <select value={days} onChange={e => setDays(e.target.value === '30' ? 30 : 7)}><option value={7}>{t("7 ngày · 39.000 ₫")}</option><option value={30}>{t("1 tháng · 119.000 ₫")}</option></select></label>}<button className="button button-primary" onClick={confirm}>{t("Xác nhận đổi gói")}</button></Modal>}
   </article>
 }

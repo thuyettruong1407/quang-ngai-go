@@ -1,4 +1,5 @@
 import { FerryBoard } from '../features/ferry/ferry-board'
+import { Footer } from '../components/layout/footer'
 import { FestivalBoard } from '../features/festivals/festival-board'
 import { ArrowRight, Utensils, Waves, Mountain, Landmark, Search } from 'lucide-react'
 import { Promotion } from '../components/home/promotion'
@@ -63,7 +64,7 @@ export function HomePage() {
     <FestivalBoard />
     {tier !== 'premium' && !ads && source !== 'loading' && <Promotion />}
     <FerryBoard />
-    <footer className="container home-footer"><strong>Quảng Ngãi GO</strong><Link to="/ban-do">{t('Bản đồ')}</Link><Link to="/lich-trinh">{t('Lịch trình')}</Link><Link to="/toi">{t('Nhật ký chuyến đi')}</Link></footer>
+    <Footer />
   </>
 }
 

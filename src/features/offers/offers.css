@@ -15,6 +15,9 @@
 .offer-box table { width:100%; margin-top:12px; border-collapse:collapse; font-size:clamp(13px,2vw,16px); }
 .offer-box :is(td,th) { padding:10px 6px; text-align:left; border-bottom:1px solid var(--color-line); }
 .offer-box thead { background:var(--color-line); }
+.offer-price-row { background:linear-gradient(100deg,#fff7d6,#fffdf5); }
+.offer-price-row th,.offer-price-row td { padding-block:14px; }
+.offer-price-row td strong { color:var(--color-coral); font-size:clamp(15px,2vw,19px); white-space:nowrap; }
 .offer-dialog { text-align:center; max-height:90dvh; overflow:auto; }
 .offer-dialog svg,.offer-dialog code { display:block; margin:12px auto; }
 .offer-dialog code { font-weight:700; letter-spacing:.08em; user-select:all; }

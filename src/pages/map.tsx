@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { usePlan } from '../lib/plan'
 import { usePwa } from '../lib/pwa'
 import { useSession } from '../lib/session'
+import { OfflineHub } from '../features/offline/OfflineHub'
 
 const MapExplorer = lazy(() => import('../features/map/map-explorer'))
 const OfflineMap = lazy(() => import('../features/map/offline-map'))
@@ -26,6 +27,7 @@ export function MapPage() {
   const online = useSyncExternalStore(subscribeNetwork, () => navigator.onLine)
   const [params] = useSearchParams()
   const offline = params.get('che-do') === 'offline' || !online
+  if (params.get('che-do') === 'offline' || !online) return <OfflineHub />
   return <>
     <nav className="container flex flex-wrap items-center gap-3 py-3" aria-label={t("Chế độ bản đồ")}>
       {offline && online && <Link className="button" to="/ban-do">{t("Bản đồ trực tuyến")}</Link>}
