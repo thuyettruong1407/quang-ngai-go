@@ -64,6 +64,7 @@ export function ReviewBlock({ id }: { id: string }) {
           </b>{' '}
           {r.checkedIn && t("✓ Đã check-in")}
           <p>{r.comment}</p>
+          {profile && !profile.locked && profile.uid !== r.uid && <ReportReview point={id} reviewId={r.id} uid={profile.uid} />}
           {r.photo && (
             <img
               width="120"
@@ -152,6 +153,21 @@ export function ReviewBlock({ id }: { id: string }) {
       <p role="status">{t(msg)}</p>
     </section>
   )
+}
+function ReportReview({ point, reviewId, uid }: { point: string; reviewId: string; uid: string }) {
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  return <details><summary>Báo cáo đánh giá</summary><form onSubmit={async event => {
+    event.preventDefault()
+    const note = String(new FormData(event.currentTarget).get('note') ?? '').trim()
+    if (!note || busy) return
+    setBusy(true)
+    try {
+      await setDoc(doc(db!, 'reviewReports', `${reviewId}_${uid}`), { uid, reviewId, point, note, createdAt: serverTimestamp() })
+      setMessage('Đã gửi báo cáo để quản trị viên xem xét.')
+    } catch { setMessage('Không gửi được hoặc đánh giá này đã được bạn báo cáo.') }
+    finally { setBusy(false) }
+  }}><label>Lý do báo cáo<textarea name="note" required maxLength={500} /></label><button disabled={busy}>Gửi báo cáo</button></form><p role="status">{message}</p></details>
 }
 export function ReportWrongInfo({ id }: { id: string }) {
   const { t } = useLocale()

@@ -9,8 +9,8 @@ export function PremiumGateModal({ open, onClose }: { open: boolean; onClose: ()
       <span className="offline-modal-mark"><Lock size={22} /></span>
       <p className="offline-eyebrow"><Sparkles size={14} /> QUYỀN RIÊNG CHO PREMIUM</p>
       <h2 id="premium-title">Mang Quảng Ngãi theo bạn, kể cả khi mất mạng.</h2>
-      <p>Mở khóa bản đồ SVG, lịch trình đã chọn, sổ tay địa điểm và thông tin GPS đã lưu trước chuyến đi.</p>
-      <ul className="offline-benefits"><li>Bản đồ Lý Sơn và toàn bộ Quảng Ngãi không cần tile mạng</li><li>Đánh dấu hoạt động, check-in ngay cả khi offline</li><li>Tự đồng bộ thay đổi khi kết nối trở lại</li></ul>
+      <p>Mở khóa lịch trình đã chọn và sổ tay địa điểm đã lưu trước chuyến đi.</p>
+      <ul className="offline-benefits"><li>Xem lịch trình và địa điểm đã lưu khi mất mạng</li><li>Đánh dấu hoạt động ngay cả khi offline</li><li>Thông tin khẩn cấp luôn có sẵn</li></ul>
       <Link className="button button-primary offline-wide-button" to="/uu-dai/mua-goi" onClick={onClose}>Nâng cấp Premium</Link>
     </section>
   </div>

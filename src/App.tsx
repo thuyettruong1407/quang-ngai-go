@@ -5,6 +5,7 @@ import { Transfer } from './features/offers/cloud-offers'
 import { Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/app-shell'
 import { FoodPage, FoodDetailPage } from './pages/food'
+import { RankingPage } from './features/food/ranking'
 import { HomePage } from './pages/home'
 import { LegalPage } from './pages/legal'
 import { ItineraryPage } from './pages/itinerary'
@@ -34,6 +35,7 @@ export default function App() {
       <Route path="ngoai-tuyen" element={<OfflineHub />} />
       <Route path="thoi-tiet" element={<WeatherPage />} />
       <Route path="an-gi" element={<FoodPage />} />
+      <Route path="an-gi/xep-hang" element={<RankingPage />} />
       <Route path="an-gi/:id" element={<FoodDetailPage />} />
       <Route path="lich-trinh" element={<ItineraryPage />} />
       <Route path="toi" element={<MePage />} />

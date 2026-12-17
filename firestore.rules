@@ -15,6 +15,23 @@ service cloud.firestore {
    allow read: if catalog in ['places','eateries','alerts','siteConfig','itineraries'];
    allow write: if catalog in ['places','eateries','alerts','siteConfig','itineraries','vouchers','voucherCodes'] && admin();
   }
+  match /rankingSnapshots/{id} {
+   // Only administrators can publish rankings; sponsorship and favorites have no write path here.
+   allow read: if true;
+   allow create, update: if admin()
+     && request.resource.data.keys().hasOnly(['restaurantId','restaurant','category','rank','score','reviewCount','rating','updatedAt'])
+     && request.resource.data.restaurantId is string
+     && exists(/databases/$(database)/documents/eateries/$(request.resource.data.restaurantId))
+     && request.resource.data.restaurant is map
+     && request.resource.data.restaurant.id == request.resource.data.restaurantId
+     && request.resource.data.category in ['popular','rated','value','weekly','new']
+     && request.resource.data.rank is int && request.resource.data.rank > 0
+     && request.resource.data.score is number && request.resource.data.score >= 0
+     && request.resource.data.reviewCount is int && request.resource.data.reviewCount > 0
+     && request.resource.data.rating is number && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+     && request.resource.data.updatedAt == request.time;
+   allow delete: if admin();
+  }
   function voucherAccess(v) { return v.visible == true && (v.premium == false || (v.premium == true && paid())); }
   function voucherValid(v) {
    let parts = v.expires.split('-');
@@ -144,6 +161,20 @@ service cloud.firestore {
   }
   match /reports/{id} {
    allow create: if active() && request.resource.data.keys().hasOnly(['uid','point','note','status','createdAt']) && self(request.resource.data.uid) && request.resource.data.status == 'pending' && request.resource.data.note is string && request.resource.data.note.size() > 0 && request.resource.data.note.size() <= 500 && request.resource.data.createdAt == request.time;
+   allow read, update, delete: if admin();
+  }
+  match /reviewReports/{id} {
+   // Deterministic ID prevents the same account reporting a review repeatedly.
+   allow create: if active() && request.resource.data.keys().hasOnly(['uid','reviewId','point','note','createdAt'])
+     && self(request.resource.data.uid)
+     && id == request.resource.data.reviewId + '_' + request.auth.uid
+     && request.resource.data.reviewId is string
+     && request.resource.data.point is string
+     && exists(/databases/$(database)/documents/reviews/$(request.resource.data.reviewId))
+     && get(/databases/$(database)/documents/reviews/$(request.resource.data.reviewId)).data.point == request.resource.data.point
+     && get(/databases/$(database)/documents/reviews/$(request.resource.data.reviewId)).data.uid != request.auth.uid
+     && request.resource.data.note is string && request.resource.data.note.size() > 0 && request.resource.data.note.size() <= 500
+     && request.resource.data.createdAt == request.time;
    allow read, update, delete: if admin();
   }
   match /checkins/{id} {
