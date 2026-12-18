@@ -11,6 +11,7 @@ const scripts: Record<string, string> = {
 }
 
 export function englishScript(place: Destination) {
+  if (typeof place.en_text === 'string' && place.en_text.trim()) return place.en_text.trim()
   if (typeof place.transcriptEn === 'string' && place.transcriptEn.trim()) return place.transcriptEn.trim()
   // Never substitute a sample translation for a changed Firestore transcript.
   return destinations.some(p => p.id === place.id && p.transcript === place.transcript) ? scripts[place.id] : ''

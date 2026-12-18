@@ -1,6 +1,6 @@
 import { useLocale } from '../../lib/locale'
 import { useState } from 'react'
-import { doc, writeBatch, deleteDoc, type DocumentData } from 'firebase/firestore'
+import { doc, writeBatch, deleteDoc, updateDoc, serverTimestamp, type DocumentData } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
 import { upload, useRows } from '../../lib/cloud'
 import { adminUnits } from '../../data/admin-units'
@@ -15,6 +15,38 @@ import { editableSlideshowImages, validateSlideshow } from '../../lib/slideshow'
 import { SlideshowEditor } from './slideshow-editor'
 import type { SlideshowImage } from '../../types/destination'
 
+// Keep existing destination data while removing these fields from manual editing.
+const hiddenPlaceFields = new Set([
+  'ticket',
+  'hours',
+  'formerNames',
+  'blurb',
+  'audioUrl',
+  'audioUrlEn',
+  'transcript',
+  'transcriptEn',
+  'vi_audio',
+  'en_audio',
+  'vi_voice',
+  'en_voice',
+  'gemini_model',
+  'content_hash',
+  'vi_audio_hash',
+  'translation_hash',
+  'en_content_hash',
+  'en_text_source',
+  'narration_status',
+  'error_msg',
+  'attempt_count',
+  'queued_at',
+  'processed_at',
+  'processing_started_at',
+  'cues',
+  'sources',
+  'slideshowEnabled',
+  'slideshowImages',
+])
+
 const templates: Record<string, DocumentData> = {
   festivals: { name: '', location: 'Quảng Ngãi', startDate: '', endDate: '' },
   places: {
@@ -22,6 +54,8 @@ const templates: Record<string, DocumentData> = {
     audioUrl: destinations[0].audioUrl ?? '',
     audioUrlEn: destinations[0].audioUrlEn ?? '',
     transcriptEn: '',
+    vi_text: destinations[0].transcript ?? '',
+    en_text: '',
     formerNames: destinations[0].formerNames ?? [],
   },
   eateries: {
@@ -64,6 +98,8 @@ const labels: Record<string, string> = {
   coverUrl: 'Ảnh bìa',
   transcript: 'Bản chữ',
   transcriptEn: 'English Narration',
+  vi_text: 'Nội dung thuyết minh tiếng Việt',
+  en_text: 'Nội dung thuyết minh tiếng Anh (tùy chọn)',
   formerNames: 'Tên địa danh cũ',
   mountainPass: 'Đường đèo',
   title: 'Tiêu đề',
@@ -185,7 +221,7 @@ function Field({
       <fieldset>
         <legend>{t(title)}</legend>
         {'route' in v && 'id' in v && <StopPicker stop={v} change={change}/>}
-        {Object.entries(v).filter(([key])=>!('route' in v && ['route','id'].includes(key))).map(([key, val]) => (
+        {Object.entries(v).filter(([key])=>!('route' in v && ['route','id'].includes(key)) && !(table === 'places' && hiddenPlaceFields.has(key))).map(([key, val]) => (
           <Field
             key={key}
             k={key}
@@ -203,7 +239,7 @@ function Field({
   return (
     <label>
       {t(title)}
-      {['body', 'transcript', 'transcriptEn', 'blurb', 'activity'].includes(k) ? (
+      {['body', 'transcript', 'transcriptEn', 'vi_text', 'en_text', 'blurb', 'activity'].includes(k) ? (
         <textarea
           value={String(v ?? '')}
           onChange={(e) => change(e.target.value)}
@@ -259,6 +295,10 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
 
   const { rows, error } = useRows(table),
     [draft, set] = useState<DocumentData | null>(()=>initial?{...templates[table],...initial,
+      ...(table === 'places' ? {
+        vi_text: initial.vi_text ?? initial.transcript ?? templates.places.vi_text,
+        en_text: initial.en_text ?? initial.transcriptEn ?? '',
+      } : {}),
       ...(table === 'places' ? { slideshowEnabled: initial.slideshowEnabled !== false, slideshowImages: editableSlideshowImages(initial) } : {})}:null),
     [uploadingSlides, setUploadingSlides] = useState(false),
     [msg, status] = useState('')
@@ -270,6 +310,10 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
         visible: true,
         ...(table==='vouchers' && !row ? {code:crypto.randomUUID()} : {}),
         ...row,
+        ...(table === 'places' ? {
+          vi_text: row?.vi_text ?? row?.transcript ?? templates.places.vi_text,
+          en_text: row?.en_text ?? row?.transcriptEn ?? '',
+        } : {}),
         ...(table === 'places' ? { slideshowEnabled: row?.slideshowEnabled !== false, slideshowImages: row ? editableSlideshowImages(row) : [] } : {}),
         id:
           row?.id ??
@@ -285,6 +329,22 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
       if (table === 'places') {
         d.slideshowImages = validateSlideshow(d.slideshowImages)
         d.slideshowEnabled = d.slideshowEnabled !== false
+        d.vi_text = String(d.vi_text ?? d.transcript ?? '').trim()
+        d.en_text = String(d.en_text ?? d.transcriptEn ?? '').trim()
+        if (!d.vi_text) throw Error('Cần nhập nội dung thuyết minh tiếng Việt.')
+        const saved = rows.find((row) => row.id === d.id)
+        const savedVi = String(saved?.vi_text ?? saved?.transcript ?? '').trim()
+        const savedEn = String(saved?.en_text ?? saved?.transcriptEn ?? '').trim()
+        const viChanged = !saved || d.vi_text !== savedVi
+        const enChanged = !saved || d.en_text !== savedEn
+        d.transcript = d.vi_text
+        d.transcriptEn = d.en_text
+        if (viChanged || enChanged) {
+          d.narration_status = 'pending'
+          d.error_msg = ''
+          d.queued_at = serverTimestamp()
+          d.en_text_source = enChanged && d.en_text ? 'manual' : 'generated'
+        }
       }
       if (table === 'festivals' && !parseSpecialFestival(d))
         throw Error('Cần tên, địa điểm và ngày hợp lệ dạng YYYY-MM-DD; ngày kết thúc phải từ ngày bắt đầu trở đi.')
@@ -340,8 +400,24 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
         <div className="admin-row" key={r.id}>
           <span>
             {r.name || r.title || r.id} · {r.visible ? t("Hiện") : t("Ẩn")}
+            {table === 'places' && r.narration_status ? ` · ${r.narration_status}` : ''}
           </span>
           <button disabled={uploadingSlides} onClick={() => open(r)}>{t("Sửa")}</button>
+          {table === 'places' && r.narration_status === 'error' && <button
+            disabled={uploadingSlides}
+            onClick={async () => {
+              try {
+                await updateDoc(doc(db!, 'places', r.id), {
+                  narration_status: 'pending',
+                  error_msg: '',
+                  queued_at: serverTimestamp(),
+                })
+                status('Đã xếp lại thuyết minh.')
+              } catch (e) {
+                status((e as Error).message)
+              }
+            }}
+          >{t("Chạy lại thuyết minh")}</button>}
           <button
             disabled={uploadingSlides}
             onClick={async () => {
@@ -364,7 +440,7 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
         >
           <h3>{t("Biên tập ·")} {draft.name || draft.title}</h3>
           {Object.entries(draft)
-            .filter(([k]) => k !== 'id' && !(table === 'places' && ['cues', 'sources', 'slideshowEnabled', 'slideshowImages'].includes(k)))
+            .filter(([k]) => k !== 'id' && !(table === 'places' && hiddenPlaceFields.has(k)))
             .map(([k, v]) => (
               <Field
                 key={k}

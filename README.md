@@ -52,6 +52,34 @@ git push -u origin main
 
 Không commit `.env`; dùng `.env.example` để chia sẻ tên biến môi trường.
 
+### Worker thuyết minh đa ngôn ngữ (local)
+
+Worker tại `tools/narration_worker.py` đọc các mục `places` có
+`narration_status=pending`, dịch `vi_text` sang `en_text` qua Gemini API native,
+sinh hai MP3 bằng `edge-tts`, rồi upload signed lên Cloudinary. API mặc định là
+`https://generativelanguage.googleapis.com/v1beta`; key Google AI Studio chỉ
+được đặt ở môi trường local của worker, tuyệt đối không dùng tiền tố `VITE_`.
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+py -m pip install -r requirements.txt
+Copy-Item .env.example .env.worker
+# Điền GEMINI_API_KEY từ Google AI Studio, Firebase service-account và Cloudinary credentials trong .env.worker
+py tools/narration_worker.py --once --limit 1
+```
+
+Các biến Gemini chính: `GEMINI_API_KEY`, `GEMINI_BASE_URL` và `GEMINI_MODEL`.
+Worker retry tối đa 3 lần cho lỗi mạng,
+HTTP 429 và 5xx; khi thất bại sẽ lưu thông báo vào `error_msg` của Firestore.
+
+Chạy liên tục để xử lý các nội dung được lưu sau đó:
+`py tools/narration_worker.py --poll-seconds 15`.
+Sau khi sửa cấu hình, chạy lại mục lỗi bằng nút **Chạy lại thuyết minh** trên
+admin hoặc `py tools/narration_worker.py --once --retry-errors --limit 1`.
+Worker local phải đang chạy thì mục `pending` mới được xử lý; `npm run dev`
+không tự khởi động worker Python.
+
 ## Deploy bản chạy thử trên Vercel
 
 1. Vào [vercel.com](https://vercel.com), chọn **Add New → Project**.

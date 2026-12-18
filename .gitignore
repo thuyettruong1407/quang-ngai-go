@@ -7,3 +7,7 @@ dist/
 *.local
 .firebase/
 *-debug.log
+
+secrets/
+.env.worker
+.env.local

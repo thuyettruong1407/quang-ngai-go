@@ -54,7 +54,8 @@ function AudioGuide({place}:{place:Destination}) {
   const { t, lang } = useLocale()
   const [view, setView] = useState<Language | 'both'>(lang)
   const [voice, setVoice] = useState(lang)
-  const texts = { vi: place.transcript, en: englishScript(place) }
+  const texts = { vi: place.vi_text?.trim() || place.transcript, en: englishScript(place) }
+  const audioUrls = { vi: place.vi_audio || place.audioUrl, en: place.en_audio || place.audioUrlEn }
   const order: Language[] = view === 'both' ? [lang, lang === 'vi' ? 'en' : 'vi'] : [view]
 
   const tier = usePlan()
@@ -66,7 +67,7 @@ function AudioGuide({place}:{place:Destination}) {
     // Autoplay can be denied on mobile. The play button remains available.
     if (audio) void audio.play().catch(() => {})
     return () => audio?.pause()
-  },[place.audioUrl, place.audioUrlEn, voice, tier])
+  },[place.vi_audio, place.en_audio, place.audioUrl, place.audioUrlEn, voice, tier])
   function sync() {
     if (ref.current) setElapsed(ref.current.currentTime)
   }
@@ -78,10 +79,10 @@ function AudioGuide({place}:{place:Destination}) {
         {v === 'vi' ? 'Tiếng Việt' : v === 'en' ? 'English' : lang === 'vi' ? 'Cả hai' : 'Both'}
       </button>)}
     </div>
-    {tier !== 'premium' ? <p role="status">{t("Bản nghe là tiện ích Premium. Bạn vẫn có thể đọc bản chữ đầy đủ bên dưới.")}</p> : (voice === 'vi' ? place.audioUrl : place.audioUrlEn) && !failed ? <div className="guide-player"><audio key={voice} lang={voice === 'vi' ? 'vi-VN' : 'en-US'} crossOrigin="anonymous" preload="metadata" ref={ref} src={voice === 'vi' ? place.audioUrl ?? undefined : place.audioUrlEn ?? undefined}
+    {tier !== 'premium' ? <p role="status">{t("Bản nghe là tiện ích Premium. Bạn vẫn có thể đọc bản chữ đầy đủ bên dưới.")}</p> : audioUrls[voice] && !failed ? <div className="guide-player"><audio key={voice} lang={voice === 'vi' ? 'vi-VN' : 'en-US'} crossOrigin="anonymous" preload="metadata" ref={ref} src={audioUrls[voice] ?? undefined}
       aria-label={t("Thuyết minh {}", place.name)} onLoadedMetadata={e => setDuration(Number.isFinite(e.currentTarget.duration) ? e.currentTarget.duration : 0)} onTimeUpdate={sync} onSeeking={sync} onSeeked={sync} onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)}
       onError={() => setFailed(true)} /><button onClick={() => { const a=ref.current; if (a?.paused) void a.play().catch(() => setFailed(true)); else a?.pause() }}>{playing ? t("Tạm dừng") : t("Phát thuyết minh")}</button><input type="range" aria-label={t("Tua thuyết minh")} min={0} max={duration || 1} disabled={!duration} step="0.1" value={elapsed} onChange={e => { if (ref.current) ref.current.currentTime=Number(e.target.value) }} /><small>{Math.floor(elapsed)} / {Math.ceil(duration)} {t("giây")}</small></div> : texts[voice] && <Narrator key={voice} text={texts[voice]} language={voice} />}
-    {tier === 'premium' && ((voice === 'vi' && place.audioUrl) || (voice === 'en' && place.audioUrlEn)) && !failed && <label>{t("Tốc độ đọc")} <select defaultValue="1" onChange={e => { if (ref.current) ref.current.playbackRate = Number(e.target.value) }}>{[0.75,1,1.25,1.5,2].map(rate => <option key={rate} value={rate}>{rate}×</option>)}</select></label>}
+    {tier === 'premium' && audioUrls[voice] && !failed && <label>{t("Tốc độ đọc")} <select defaultValue="1" onChange={e => { if (ref.current) ref.current.playbackRate = Number(e.target.value) }}>{[0.75,1,1.25,1.5,2].map(rate => <option key={rate} value={rate}>{rate}×</option>)}</select></label>}
     <div className="scripts">{order.map(code => <section key={code}>
       <h2 lang={code}><Headphones size={20}/>{code === 'vi' ? 'Thuyết minh Tiếng Việt' : 'English Narration'}</h2>
       {view === 'both' && tier === 'premium' && texts[code] && <button aria-pressed={voice === code} onClick={() => setVoice(code)}>{code === 'vi' ? 'Chọn giọng Việt' : 'Select English voice'}</button>}

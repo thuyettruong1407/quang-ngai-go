@@ -15,6 +15,12 @@ export type Destination = Omit<FeaturedPlace, 'imageUrl'> & {
   hours: { label: string; note?: string }
   audioUrl: string | null
   audioUrlEn?: string | null
+  vi_text?: string
+  en_text?: string
+  vi_audio?: string | null
+  en_audio?: string | null
+  narration_status?: 'pending' | 'processing' | 'done' | 'error'
+  error_msg?: string
   cues: ImageCue[]
   slideshowEnabled?: boolean
   slideshowImages?: SlideshowImage[]
