@@ -74,7 +74,7 @@
 .detail-actions small { flex-basis:100%; }
 .detail-actions .button { border-radius:24px; font-size:14px; padding:9px 13px; }
 .detail-actions .favorite-toggle[aria-pressed=true] { color:white; background:var(--color-leaf-deep); }
-.global-online-banner,.global-offline-banner { margin-bottom:12px; }
+.global-offline-banner { margin-bottom:12px; }
 .navbar .premium-nav:hover { background:var(--color-ink); color:white; }
 @media(max-width:470px) {
   .navbar .nav-toolbar { flex-wrap:wrap; }

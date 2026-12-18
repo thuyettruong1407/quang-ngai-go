@@ -45,7 +45,7 @@ export default defineConfig({
           'index.html',
           'manifest.json',
           'icons/*.png',
-          'assets/**/*.{js,css,svg,png,woff2}',
+          'assets/**/*.{js,css,svg,png,webp,woff2}',
           'guides/*.{mp3,webp}',
         ],
       },

@@ -1,3 +1,15 @@
+.postcard.postcard-cover { display:grid; grid-template-columns:minmax(0,1fr); position:relative; isolation:isolate; min-height:clamp(410px,40vw,580px); background:#183a30; }
+.postcard.postcard-cover figure { position:absolute; inset:0; margin:0; aspect-ratio:auto; z-index:-2; }
+.postcard-cover figure img { display:block; position:absolute; inset:0; object-position:center; }
+.postcard-cover::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(8,32,27,.91),rgba(8,32,27,.74) 38%,rgba(8,32,27,.10) 85%); pointer-events:none; }
+.postcard-cover .postcard-copy { align-self:center; padding:clamp(24px,4vw,64px); max-width:46rem; }
+.postcard-cover .postcard-copy :is(h1,h1 span,.eyebrow),.postcard-cover .postcard-actions a:last-child { color:white; }
+.postcard-cover .postcard-copy h1 span { display:block; font-size:1em; }
+@media(max-width:767px) {
+  .postcard.postcard-cover { min-height:480px; }
+  .postcard-cover .postcard-copy { align-self:end; padding:24px 18px; }
+  .postcard-cover::before { background:linear-gradient(0deg,rgba(8,32,27,.94),rgba(8,32,27,.72) 54%,rgba(8,32,27,.06)); }
+}
 /* Home: keep the arch art intact, with a separate search surface. */
 .postcard { display:grid; overflow:hidden; background:var(--color-leaf-soft); border-radius:var(--radius-xl); }
 .postcard-copy { padding:22px 16px 14px; }

@@ -39,11 +39,11 @@ export function HomePage() {
     <HomeBanner><HomeSearch value={query} onChange={setQuery} /></HomeBanner>
 
     {normalizedQuery && <p role="status" className="container search-count">{vi ? 'Kết quả' : 'Results'}: {places.length + eateries.length}</p>}
-    <div className="container home-regions">
+    <nav aria-label={vi ? 'Khám phá theo vùng' : 'Explore by region'} className="container home-regions">
       <Link className="home-region bien" to="/ban-do"><Waves/>{t('Biển đảo')}<small>Lý Sơn · Mỹ Khê · Sa Huỳnh</small></Link>
       <Link className="home-region dong" to="/diem-den"><Landmark/>{t('Đồng bằng – đô thị')}<small>Thiên Ấn · Trà Khúc</small></Link>
       <Link className="home-region nui" to="/ban-do"><Mountain/>{t('Núi rừng')}<small>Măng Đen · Kon Tum</small></Link>
-    </div>
+    </nav>
     <div className="container home-intro-row">
       <WeatherChip />
       <Link to="/ngoai-tuyen"><WifiOff size={18} />{vi ? 'Ngoại tuyến' : 'Offline'}</Link>
@@ -66,9 +66,11 @@ export function HomePage() {
     <section className="container home-section story-invite"><div className="home-section-heading"><div><p className="eyebrow">QUẢNG NGÃI GO · BLOG</p><h2>{t('Blog Du lịch')}</h2></div><Link className="section-link" to="/blog">{vi ? 'Đọc & chia sẻ câu chuyện' : 'Read & share stories'} <ArrowRight size={16} /></Link></div></section>
     <PremiumBanner/>
     <SeasonGuide />
-    <FestivalBoard />
+    <div className="travel-calendar">
+      <FestivalBoard />
+      <FerryBoard />
+    </div>
     {tier !== 'premium' && !ads && source !== 'loading' && <Promotion />}
-    <FerryBoard />
     <Footer />
   </>
 }

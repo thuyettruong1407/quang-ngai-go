@@ -1,3 +1,4 @@
+import logo from '../../assets/brand/logo.png'
 import { Download, Check } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -21,7 +22,7 @@ export function Footer({ apkUrl }: FooterProps) {
     <div className="site-footer-inner">
       <div className="site-footer-top">
         <div className="site-footer-brand">
-          <Link to="/" className="site-footer-logo">QUẢNG NGÃI GO</Link>
+          <Link to="/" className="site-footer-logo"><img src={logo} width="40" height="40" alt="" /> QUẢNG NGÃI GO</Link>
           <p>{vi ? 'Cẩm nang khám phá du lịch & ẩm thực Quảng Ngãi.' : 'Your guide to travel & local food in Quảng Ngãi.'}</p>
           {apkUrl ? <a className="site-footer-download" href={apkUrl} download><Download size={18} aria-hidden="true" />{label}</a>
             : <button type="button" className="site-footer-download" disabled={pwa.installed}

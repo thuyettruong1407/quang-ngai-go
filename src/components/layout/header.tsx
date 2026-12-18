@@ -1,7 +1,8 @@
 import { useLocale } from '../../lib/locale'
 import { Account } from '../../features/auth/account'
 import { useSession } from '../../lib/session'
-import { Search, MapPin, Crown, UserRound, Settings } from 'lucide-react'
+import { Search, Crown, UserRound, Settings } from 'lucide-react'
+import logo from '../../assets/brand/logo.png'
 import { Link, NavLink } from 'react-router-dom'
 import { NAV_ITEMS } from '../../lib/nav'
 import { LanguageSwitch } from './language'
@@ -12,10 +13,10 @@ export function Header() {
   const {profile}=useSession()
   return <header className="navbar container">
     <Link className="brand" to="/" aria-label={t("Quảng Ngãi GO trang chủ")}>
-      <span className="brand-mark"><MapPin size={20} /></span><span>Quảng Ngãi <b>GO</b></span>
+      <img src={logo} width="40" height="40" alt="" /><span>Quảng Ngãi <b>GO</b></span>
     </Link>
     <nav className="desktop-nav" aria-label={t("Điều hướng desktop")}>
-      {NAV_ITEMS.map((item) => <NavLink key={item.path} to={item.path} end={item.path === '/'}>{t(item.label)}</NavLink>)}
+      {NAV_ITEMS.map((item) => <NavLink key={item.path} to={item.path} end={item.path === '/'}><item.icon aria-hidden="true" size={17}/>{t(item.label)}</NavLink>)}
       <NavLink to="/blog">Blog</NavLink>
     </nav>
     <LanguageSwitch />
