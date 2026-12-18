@@ -1,6 +1,7 @@
 import type { FeaturedPlace } from './place'
 
 export type ImageCue = { atSec: number; imageUrl: string | null; caption: string }
+export type SlideshowImage = { url: string; caption: string; durationSec: number }
 export type PlaceSource = {
   kind: 'official' | 'local'
   label: string
@@ -15,6 +16,8 @@ export type Destination = Omit<FeaturedPlace, 'imageUrl'> & {
   audioUrl: string | null
   audioUrlEn?: string | null
   cues: ImageCue[]
+  slideshowEnabled?: boolean
+  slideshowImages?: SlideshowImage[]
   transcript: string
   transcriptEn?: string
   sources: PlaceSource[]

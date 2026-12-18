@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, MapPin, Clock, Search, Headphones, Ticket } from 'lucide-react'
 import { usePlaces } from '../../lib/catalog'
 import type { Destination } from '../../types/destination'
-import { pickCueIndex } from '../../lib/cues'
+import { DestinationSlideshow } from './slideshow'
 import { NotFoundPage } from '../../pages/not-found'
 import './guide.css'
 import { ReportWrongInfo } from '../food/feedback'
@@ -59,11 +59,8 @@ function AudioGuide({place}:{place:Destination}) {
 
   const tier = usePlan()
   const ref = useRef<HTMLAudioElement>(null)
-  const cues = place.cues ?? []
-  const [index,setIndex] = useState(() => pickCueIndex(0,cues))
   const [failed,setFailed] = useState(false)
   const [playing, setPlaying] = useState(false), [elapsed,setElapsed] = useState(0), [duration,setDuration] = useState(0)
-  const cue = cues[index]
   useEffect(() => {
     const audio = ref.current
     // Autoplay can be denied on mobile. The play button remains available.
@@ -71,13 +68,10 @@ function AudioGuide({place}:{place:Destination}) {
     return () => audio?.pause()
   },[place.audioUrl, place.audioUrlEn, voice, tier])
   function sync() {
-    if (ref.current) { setElapsed(ref.current.currentTime); setIndex(pickCueIndex(ref.current.currentTime,cues)) }
+    if (ref.current) setElapsed(ref.current.currentTime)
   }
   return <section className="guide-listen">
-    <figure>
-      <div className="guide-frame"><Picture key={index} src={cue?.imageUrl || place.coverUrl} alt={cue?.caption || place.name}/></div>
-      <figcaption>{t(cue?.caption || place.name)} {t("· Tranh minh họa")}</figcaption>
-    </figure>
+    <DestinationSlideshow place={place} />
     <div className="guide-filters" role="group" aria-label={lang === 'vi' ? 'Thuyết minh' : 'Narration'}>
       {(['vi','en','both'] as const).map(v => <button key={v} aria-pressed={view === v}
         onClick={() => { setView(v); setFailed(false); setPlaying(false); setElapsed(0); setDuration(0); if (v !== 'both') setVoice(v) }}>

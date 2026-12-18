@@ -139,6 +139,12 @@
 .record-editor > label { font-weight:650; }
 .record-editor :is(input,select,textarea) { font-weight:400; }
 .record-actions { display:flex; flex-wrap:wrap; padding-top:12px; border-top:1px solid var(--color-line); }
+.cloud-form .slideshow-toggle { display:flex; align-items:center; gap:10px; }
+.slideshow-editor { background:var(--secondary-bg); }
+.slideshow-editor legend { font-weight:700; }
+.slideshow-editor-item { background:var(--color-surface); }
+.slideshow-preview { width:200px; max-width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:var(--radius-sm); }
+.slideshow-editor-actions { display:flex; flex-wrap:wrap; gap:4px; }
 @media(min-width:960px) {
   .record-editor { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
   .record-editor > :is(h3,fieldset,.record-actions,label:has(textarea)) { grid-column:1/-1; }

@@ -41,6 +41,10 @@
 .scripts section { background:white; border-radius:var(--radius-lg); padding:var(--inset); }
 .scripts h2 { margin-top:0; }
 .scripts .guide-text { line-height:1.85; color:var(--color-ink); }
+.slideshow-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.slideshow-controls span { min-width:48px; text-align:center; font-variant-numeric:tabular-nums; }
+.guide .slideshow-controls button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:44px; }
+.guide .slideshow-controls button:last-child { margin-left:auto; }
 @media(min-width:900px) {
   .guide-listen { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); grid-template-rows:auto auto 1fr; column-gap:28px; }
   .guide-listen figure { grid-row:1/4; }

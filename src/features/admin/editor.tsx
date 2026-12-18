@@ -11,6 +11,9 @@ import { itineraries } from '../../data/itineraries'
 import { vouchers } from '../../data/vouchers'
 import { dishKinds } from '../../data/eateries'
 import { parseSpecialFestival } from '../../lib/festivals'
+import { editableSlideshowImages, validateSlideshow } from '../../lib/slideshow'
+import { SlideshowEditor } from './slideshow-editor'
+import type { SlideshowImage } from '../../types/destination'
 
 const templates: Record<string, DocumentData> = {
   festivals: { name: '', location: 'Quảng Ngãi', startDate: '', endDate: '' },
@@ -255,7 +258,9 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
   const { t } = useLocale()
 
   const { rows, error } = useRows(table),
-    [draft, set] = useState<DocumentData | null>(()=>initial?{...templates[table],...initial}:null),
+    [draft, set] = useState<DocumentData | null>(()=>initial?{...templates[table],...initial,
+      ...(table === 'places' ? { slideshowEnabled: initial.slideshowEnabled !== false, slideshowImages: editableSlideshowImages(initial) } : {})}:null),
+    [uploadingSlides, setUploadingSlides] = useState(false),
     [msg, status] = useState('')
   const template = templates[table]
   function open(row?: DocumentData) {
@@ -265,6 +270,7 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
         visible: true,
         ...(table==='vouchers' && !row ? {code:crypto.randomUUID()} : {}),
         ...row,
+        ...(table === 'places' ? { slideshowEnabled: row?.slideshowEnabled !== false, slideshowImages: row ? editableSlideshowImages(row) : [] } : {}),
         id:
           row?.id ??
           (table === 'siteConfig' ? 'premiumBanner' : crypto.randomUUID()),
@@ -273,9 +279,13 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
     status('')
   }
   async function save() {
-    if (!draft || !db) return
+    if (!draft || !db || uploadingSlides) return
     try {
       const d = { ...draft }
+      if (table === 'places') {
+        d.slideshowImages = validateSlideshow(d.slideshowImages)
+        d.slideshowEnabled = d.slideshowEnabled !== false
+      }
       if (table === 'festivals' && !parseSpecialFestival(d))
         throw Error('Cần tên, địa điểm và ngày hợp lệ dạng YYYY-MM-DD; ngày kết thúc phải từ ngày bắt đầu trở đi.')
       if (d.adminUnitId)
@@ -324,15 +334,16 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
   }
   return (
     <section className="cloud-form">
-      <button onClick={() => open()}>{t("+ Thêm mới")}</button>
+      <button disabled={uploadingSlides} onClick={() => open()}>{t("+ Thêm mới")}</button>
       <p role="status">{t(error || msg)}</p>
       {rows.map((r) => (
         <div className="admin-row" key={r.id}>
           <span>
             {r.name || r.title || r.id} · {r.visible ? t("Hiện") : t("Ẩn")}
           </span>
-          <button onClick={() => open(r)}>{t("Sửa")}</button>
+          <button disabled={uploadingSlides} onClick={() => open(r)}>{t("Sửa")}</button>
           <button
+            disabled={uploadingSlides}
             onClick={async () => {
               if (confirm(t("Xóa bản ghi này?")))
                 try {
@@ -353,7 +364,7 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
         >
           <h3>{t("Biên tập ·")} {draft.name || draft.title}</h3>
           {Object.entries(draft)
-            .filter(([k]) => k !== 'id' && !(table === 'places' && (k === 'cues' || k === 'sources')))
+            .filter(([k]) => k !== 'id' && !(table === 'places' && ['cues', 'sources', 'slideshowEnabled', 'slideshowImages'].includes(k)))
             .map(([k, v]) => (
               <Field
                 key={k}
@@ -363,9 +374,13 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
                 change={(val) => set((prev) => ({ ...prev, [k]: val }))}
               />
             ))}
+          {table === 'places' && <SlideshowEditor key={draft.id} images={draft.slideshowImages} enabled={draft.slideshowEnabled !== false}
+            busy={uploadingSlides} setBusy={setUploadingSlides}
+            toggle={enabled => set(previous => previous ? { ...previous, slideshowEnabled: enabled } : null)}
+            change={update => set(previous => previous ? { ...previous, slideshowImages: update(previous.slideshowImages as SlideshowImage[]) } : null)} />}
           <div className="record-actions">
-            <button type="submit">{t("Lưu thay đổi")}</button>
-            <button type="button" onClick={() => set(null)}>{t("Hủy")}</button>
+            <button type="submit" disabled={uploadingSlides}>{t("Lưu thay đổi")}</button>
+            <button type="button" disabled={uploadingSlides} onClick={() => set(null)}>{t("Hủy")}</button>
           </div>
         </form>
       )}

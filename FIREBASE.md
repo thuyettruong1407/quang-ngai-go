@@ -18,6 +18,14 @@ Không có cấu hình: `npm ci` rồi `npm run dev` để xem sổ tay mẫu. �
 - `VITE_BANK_BIN` là mã BIN ngân hàng 6 chữ số; `VITE_BANK_ACCOUNT` là số tài khoản nhận tiền. Giá và nội dung chuyển khoản theo UID được gửi tới **img.vietqr.io** để tạo ảnh QR. Chưa cấu hình thì checkout không nhận yêu cầu chuyển khoản. Admin phải **đối chiếu sao kê** trước khi duyệt. Không có webhook thanh toán.
 - Build lại sau khi thay đổi biến môi trường. Chạy `npm run lint && npm run build`, rồi kiểm tra bằng `npm run preview`. Dùng HTTPS trên thiết bị thật để thử GPS, OAuth và cài PWA.
 
+## Ảnh minh họa địa điểm
+
+- Trong `/admin` → **2. Địa điểm & thuyết minh** → **Sửa**, dùng nhóm **Ảnh minh họa & trình chiếu** để tải nhiều ảnh hoặc thêm URL HTTPS, nhập chú thích, đổi thứ tự bằng Lên/Xuống và đặt thời lượng riêng **2–30 giây/ảnh** (mặc định 5 giây).
+- Bật/tắt **Tự động chuyển ảnh** riêng cho từng địa điểm rồi chọn **Lưu thay đổi**. File được tải lên Cloudinary ngay khi chọn; lưu địa điểm mới công bố danh sách. Không thể lưu/hủy/chuyển bản ghi trong khi upload ảnh trình chiếu.
+- `places.slideshowImages` lưu `{ url, caption, durationSec }`; `slideshowEnabled` điều khiển tự chạy. Không cần chạy lại seed hoặc thay đổi rules hiện tại: chỉ admin được ghi catalog. Bản ghi cũ dùng `cues` với 5 giây/ảnh, sau đó dùng `coverUrl` nếu không có ảnh; danh sách mới rỗng dùng ảnh bìa, không khôi phục cues đã bỏ.
+- Slideshow độc lập với audio và gói tài khoản. Một ảnh hiển thị tĩnh; có nút trước/sau, tạm dừng/tiếp tục. Tạm dừng khi tab bị ẩn; thiết bị bật giảm chuyển động cần chủ động nhấn tự chạy. Media Cloudinary chưa tải vẫn cần mạng.
+- Kiểm thử local: `node tools/slideshow-check.mjs` và `python -X utf8 tools/slideshow-ui-check.py` (Playwright Python, Chrome, cổng 4196). Bài UI giả lập upload, không ghi Firestore/Cloudinary thật.
+
 ## Quản lý Quảng cáo
 
 - Triển khai `firestore.rules` như trên. Trong `/admin` → **Quản lý Quảng cáo**, thêm ảnh/video, chạy thử rồi **Lưu thay đổi**. Một lần lưu thay thế tài liệu `settings/ads_config` gồm các cài đặt và mảng `items` theo `order` (tối đa 100 mục). Tài liệu đọc công khai, kể cả mục tắt; chỉ admin đang hoạt động được tạo/cập nhật. Không đưa dữ liệu riêng tư vào quảng cáo.
