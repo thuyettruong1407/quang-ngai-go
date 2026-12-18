@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, type Connect } from 'vite'
 import { season } from './api/season.ts'
 import { planner } from './api/planner.ts'
 import { serveFerry } from './server/ferry-handler.ts'
-import { navigation } from './api/navigation/route.ts'
+import { navigation } from './server/navigation-handler.ts'
 function attach(server: { middlewares: Connect.Server }) {
   const maps = loadEnv(serverMode(), process.cwd(), ['MAPBOX_DIRECTIONS_TOKEN', 'VITE_MAPBOX_ACCESS_TOKEN'])
   server.middlewares.use('/api/navigation/route', (req, res) => void navigation(req, res, maps.MAPBOX_DIRECTIONS_TOKEN || maps.VITE_MAPBOX_ACCESS_TOKEN))

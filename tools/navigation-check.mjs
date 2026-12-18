@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { EventEmitter } from 'node:events'
-import { navigation } from '../api/navigation/route.ts'
+import { navigation } from '../server/navigation-handler.ts'
 import { engine } from '../src/features/map/navigation/engine.ts'
 import { normalize } from '../src/features/map/navigation/route.ts'
 import { session } from '../src/features/map/navigation/session.ts'

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { normalize, validCoord } from '../../src/features/map/navigation/route.ts'
+import { normalize, validCoord } from '../src/features/map/navigation/route.ts'
 
 const limits = new Map<string,{ until:number; count:number }>()
 function limited(req: IncomingMessage) {
