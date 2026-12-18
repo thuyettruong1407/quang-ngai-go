@@ -12,7 +12,7 @@
 .ads-admin label { display: grid; gap: 5px; min-width: 0; font-weight: 600; }
 .ads-admin label:has([type=checkbox]) { display: flex; align-items: center; gap: 8px; min-height: 44px; align-self: end; cursor: pointer; }
 .ads-admin :is(input:not([type=checkbox]),select) { width: 100%; background: white; padding: 8px 10px; border-radius: 10px; border: 1px solid #adcaba; font-weight: 400; }
-.ads-admin input::file-selector-button { cursor: pointer; margin-right: 8px; color: var(--color-leaf); font-weight: 700; }
+.ads-admin input::file-selector-button { cursor: pointer; margin-right: 8px; color: var(--color-leaf-deep); font-weight: 700; }
 .ads-admin input[type=checkbox] { width: 19px; height: 19px; cursor: pointer; }
 .ads-admin input[role=switch] { appearance: none; width: 40px; height: 24px; flex: none; border-radius: 30px; background: #778e88; padding: 3px; transition: background .18s; }
 .ads-admin input[role=switch]::after { content: ''; display: block; width: 18px; height: 18px; border-radius: 50%; background: white; transition: transform .18s; }

@@ -1,6 +1,8 @@
 import { translate, useLocale } from '../../lib/locale'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { NavigationPanel } from './navigation/navigation'
+import { partners as samplePartners } from '../../lib/catalog'
 import { Map as FlatMap, Mountain, TrafficCone, Navigation, Search, X } from 'lucide-react'
 import mb, { type Marker } from 'mapbox-gl'
 import { useMap, lngLat } from './use-map'
@@ -31,14 +33,16 @@ function symbol(place: MapPin) {
 const kinds = Object.keys(categories) as (keyof typeof categories)[]
 
 function openNow(hours:string){const match=hours.match(/(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/);if(!match)return hours==='Cả ngày';const now=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'}).format(new Date());return match[1]<=match[2]?now>=match[1]&&now<match[2]:now>=match[1]||now<match[2]}
-export default function MapExplorer() {
+export default function MapExplorer({online,setInTrip}:{online:boolean;setInTrip:(active:boolean)=>void}) {
   const { t } = useLocale()
+  const [params]=useSearchParams()
+  const [trip,setTrip]=useState<MapPin>()
 
   const destinations=usePins(),{rows:partners}=usePartners()
   const [near,setNear]=useState(false),[open,setOpen]=useState(false)
-  const { canvas, map, mode, setMode, status, retry, locate, position, message } = useMap()
+  const { canvas, map, mode, setMode, status, retry, locate, position, message, suspendLocation } = useMap()
   const [enabled, setEnabled] = useState(kinds)
-  const [region, setRegion] = useState(''), [query, setQuery] = useState('')
+  const [region, setRegion] = useState(''), [query, setQuery] = useState(params.get('q')??'')
   const visible = useMemo<MapPin[]>(() => {
     const text = normalizeVietnamese(query.trim())
     return destinations.filter(d => point(d.coordinates?.[0], d.coordinates?.[1]) && enabled.includes(d.category)
@@ -47,8 +51,18 @@ export default function MapExplorer() {
       && (!region || d.region === region)
       && normalizeVietnamese([d.name, d.area, ...d.tags, translate('en', d.name), ...d.tags.map(tag => translate('en',tag))].join(' ')).includes(text))
   }, [enabled, region, query,destinations,near,open,position,partners])
-  const [selectedId, select] = useState<string>()
+  const [selectedId, select] = useState<string|undefined>(params.get('place')??undefined)
   const selected = visible.find(d => d.id === selectedId)
+  const [focus, setFocus]=useState(!!params.get('place') || !!params.get('q'))
+  useEffect(()=>{
+    const match=selected ?? (!selectedId && visible.length===1 ? visible[0] : undefined)
+    if (!focus || !match || !map || status!=='ready') return
+    const frame=requestAnimationFrame(()=>{
+      select(match.id); setFocus(false)
+      map.flyTo({center:lngLat(match.coordinates),zoom:14,duration:500})
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[focus,selected,selectedId,map,status,visible])
   const partner=partners.find(p=>p.id===selected?.id)
   useEffect(() => {
     if (!map) return
@@ -78,20 +92,21 @@ export default function MapExplorer() {
     }
     return () => { markers.forEach(marker => marker.remove()) }
   }, [visible, selected, map, t])
-  const directions = new URLSearchParams({ api: '1', destination: selected?.coordinates.join(',') ?? '' })
-  if (position) directions.set('origin', position.join(','))
   const image = selected?.coverUrl || selected?.imageUrl || partner?.imageUrl
-  const route = `https://www.google.com/maps/dir/?${directions}`
 
   return <section className="container atlas">
-    <p className="eyebrow">{t("SỔ TAY KHÁM PHÁ · QUẢNG NGÃI")}</p><h1>{t("Bản đồ điểm đến")}</h1>
+    <header className="atlas-heading"><p className="eyebrow">{t("SỔ TAY KHÁM PHÁ · QUẢNG NGÃI")}</p><h1>{t("Bản đồ điểm đến")}</h1></header>
     <div className="atlas-grid"><div>
-      <div className="map-stage atlas-stage" data-style={mode}>
+      <div className={`map-stage atlas-stage${trip?' on-trip':''}`} data-style={mode}>
         <div className="atlas-canvas" ref={canvas} aria-label={t("Bản đồ các điểm đến Quảng Ngãi. Dùng con lăn chuột để thu phóng.")} role="region" />
+        {map && trip && <NavigationPanel map={map} online={online} place={trip} suspend={suspendLocation} locations={destinations}
+          address={partners.find(p=>p.id===trip.id)?.address || trip.area}
+          approximate={samplePartners.some(p=>p.id===trip.id && p.coordinates.join()===trip.coordinates.join())}
+          close={review=>{select(review?trip.id:undefined);setTrip(undefined);setInTrip(false)}}/>}
         <div className="atlas-filters">
           <div className="atlas-search glass">
             <Search size={18} />
-            <input type="search" list="units" aria-label={t("Tìm địa điểm")} placeholder={t("Tìm địa điểm")} value={query} onChange={e => setQuery(e.target.value)} />
+            <input type="search" name="location" list="units" aria-label={t("Tìm địa điểm")} placeholder={t("Tìm địa điểm")} value={query} onChange={e => setQuery(e.target.value)} />
             <datalist id="units">{adminUnits.map(u => <option key={u.code} value={u.name} />)}</datalist>
             <select aria-label={t("Vùng")} value={region} onChange={e => setRegion(e.target.value)}>
               <option value="">{t("Cả tỉnh")}</option><option value="bien-dao">{t("Biển đảo")}</option><option value="dong-bang-do-thi">{t("Đồng bằng – đô thị")}</option><option value="nui-rung">{t("Núi rừng")}</option>
@@ -113,7 +128,7 @@ export default function MapExplorer() {
         </div>
         {mode === 'traffic' && <div className="atlas-legend glass">{['Thông thoáng','Đông','Ùn ứ','Kẹt xe'].map((label,i) => <span key={label}><i style={{background:['#12824c','#eab308','#ea7414','#ac182c'][i]}}/>{t(label)}</span>)}</div>}
         <MapStatus status={status} retry={retry} />
-        {selected && <article className="atlas-preview glass" key={selected.id} aria-live="polite">
+        {selected && !trip && <article className="atlas-preview glass" key={selected.id} aria-live="polite">
           <div className={`atlas-photo ${symbol(selected)}`}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d={symbols[symbol(selected)]}/></svg>
             {image && <img src={image} alt="" key={image} onError={event => { event.currentTarget.hidden = true }} />}
@@ -121,13 +136,13 @@ export default function MapExplorer() {
           <div><small>{t(categories[selected.category])}</small><h2>{t(selected.name)}</h2>
             <small>{selected.area}{selected.ticket?.label && ` · ${t(selected.ticket.label)}`}</small>
           </div>
-          <button className="atlas-close" aria-label={t("Đóng xem trước")} onClick={() => select(undefined)}><X size={18}/></button>
+          <button type="button" className="atlas-close" aria-label={t("Đóng xem trước")} onClick={() => select(undefined)}><X size={18}/></button>
           <footer>{selected.href && <Link to={selected.href}>{t("Xem chi tiết")}</Link>}
-            <a className="atlas-directions" aria-label={t("Chỉ đường Google Maps")} href={route} target="_blank" rel="noopener noreferrer"><Navigation size={15}/>{t("Chỉ đường")}</a>
+            <button type="button" className="atlas-directions" disabled={status!=='ready'} onClick={()=>{setTrip(selected);setInTrip(true)}}><Navigation size={15}/>{t("Chỉ đường")}</button>
           </footer>
         </article>}
       </div>
-      <p role="status">{t(message) || (!visible.length && t("Chưa có điểm phù hợp. Thử vùng khác hoặc xóa từ khóa."))}</p>
+      <p role="status">{focus && selectedId && !selected ? 'Chưa có tọa độ cho địa điểm này.' : t(message) || (!visible.length && t("Chưa có điểm phù hợp. Thử vùng khác hoặc xóa từ khóa."))}</p>
     </div></div>
   </section>
 }

@@ -1,8 +1,8 @@
 .offers { padding-block: 24px; }
 .offer-heading,.offer-box,.offer-ticket { padding: clamp(16px,3vw,28px); border-radius: var(--radius-lg); }
-.offer-heading { background: linear-gradient(120deg, var(--color-sun), #fff7d6 55%, var(--color-leaf-soft)); border-left: 6px solid var(--color-coral); margin-bottom: 24px; }
+.offer-heading { background:var(--color-leaf-deep); color:white; margin-bottom: 24px; }
 .offers :is(h1,h2,h3) { color: var(--color-leaf-dark); font-weight: 700; line-height: 1.2; }
-.offers h1 { font-size: clamp(32px,5vw,54px); letter-spacing: -.045em; }
+.offers h1 { font-size: clamp(32px,5vw,54px); letter-spacing: -.025em; }
 .offers h2 { font-size: 24px; }.offers h3 { font-size: 20px; }
 .offers p { margin-block: 8px; }
 .offer-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 14px; margin-block: 16px 24px; }
@@ -15,18 +15,39 @@
 .offer-box table { width:100%; margin-top:12px; border-collapse:collapse; font-size:clamp(13px,2vw,16px); }
 .offer-box :is(td,th) { padding:10px 6px; text-align:left; border-bottom:1px solid var(--color-line); }
 .offer-box thead { background:var(--color-line); }
-.offer-price-row { background:linear-gradient(100deg,#fff7d6,#fffdf5); }
+.offer-price-row { background:var(--butter); }
 .offer-price-row th,.offer-price-row td { padding-block:14px; }
-.offer-price-row td strong { color:var(--color-coral); font-size:clamp(15px,2vw,19px); white-space:nowrap; }
+.offer-price-row td strong { color:var(--color-coral); font-size:clamp(15px,2vw,19px); white-space:normal; }
 .offer-dialog { text-align:center; max-height:90dvh; overflow:auto; }
 .offer-dialog svg,.offer-dialog code { display:block; margin:12px auto; }
 .offer-dialog code { font-weight:700; letter-spacing:.08em; user-select:all; }
 .offer-dialog button { margin:4px; }
-.voucher-filters { display:flex; gap:8px; overflow-x:auto; padding-block:8px; }
+.voucher-filters { display:flex; gap:8px; flex-wrap:wrap; padding-block:8px; }
 .voucher-filters button { flex-shrink:0; border:1px solid var(--color-line); }
 .voucher-filters button[aria-pressed="true"] { background:var(--color-leaf-dark); color:var(--color-white); }
-.offer-ticket-premium { border-color:#b58a28; border-top:4px solid #b58a28; background:linear-gradient(145deg,#fff9e7,var(--color-white) 70%); }
+.offer-ticket-premium { border-color:#b58a28; border-top:4px solid #b58a28; background:var(--butter); }
 .voucher-state { font-size:14px; font-weight:600; }
 .voucher-account { overflow-wrap:anywhere; font-size:13px; }
 .voucher-promo { margin-block:16px; border-left:4px solid var(--color-sun); }
 .offers button:focus-visible,.offers a:focus-visible { outline:3px solid var(--color-leaf); outline-offset:3px; }
+.offer-heading :is(h1,p) { color:white; }
+.offer-heading .eyebrow { color:var(--color-sun); margin-bottom:14px; }
+.offer-heading .button-primary { margin-top:10px; background:var(--color-sun); color:var(--color-ink); }
+.offer-heading .button-primary:hover { background:var(--butter); }
+.offer-comparison { margin-block:26px; }
+.offer-comparison td:last-child { background:var(--color-mint); }
+.offer-dialog svg { max-width:100%; height:auto; }
+.checkout { max-width:720px; }
+.transfer { display:grid; gap:14px; }
+.transfer img { margin-inline:auto; }
+.transfer label { padding:18px; border-radius:16px; background:white; }
+@media(max-width:650px) {
+  .offer-box table,.offer-box tbody { display:block; }
+  .offer-box thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+  .offer-box tr { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); padding:10px 0; border-bottom:1px solid var(--color-line); font-size:14px; }
+  .offer-box tbody th { grid-column:1/-1; font-size:16px; }
+  .offer-box tbody :is(td,th) { border:none; padding:9px; border-radius:12px; }
+  .offer-box td::before { content:attr(data-plan); display:block; font-weight:800; color:var(--color-leaf-deep); margin-bottom:4px; }
+  .offer-price-row td strong { display:block; }
+  .voucher-filters button { flex-shrink:1; padding-inline:10px; }
+}

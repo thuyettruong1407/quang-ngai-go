@@ -1,14 +1,14 @@
 import { useLocale } from '../../lib/locale'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Clock, Headphones, Ticket } from 'lucide-react'
+import { ArrowLeft, MapPin, Clock, Search, Headphones, Ticket } from 'lucide-react'
 import { usePlaces } from '../../lib/catalog'
 import type { Destination } from '../../types/destination'
 import { pickCueIndex } from '../../lib/cues'
 import { NotFoundPage } from '../../pages/not-found'
 import './guide.css'
 import { ReportWrongInfo } from '../food/feedback'
-import { FavoriteButton } from '../profile/favorite-button'
+import { DetailActions } from '../../components/home/detail-actions'
 import { usePlan } from '../../lib/plan'
 import { englishScript } from './scripts'
 import { Narrator } from './narrator'
@@ -16,11 +16,11 @@ import type { Language } from '../../lib/locale'
 
 const categories = {all:'Tất cả',nature:'Thiên nhiên',culture:'Văn hóa',island:'Đảo',urban:'Đô thị'}
 
-function Picture({src,alt}:{src:string|null;alt:string}) {
+function Picture({src,alt,lazy}:{src:string|null;alt:string;lazy?:boolean}) {
   const { t } = useLocale()
 
   const [broken,setBroken] = useState(false)
-  return src && !broken ? <img src={src} alt={alt} onError={() => setBroken(true)} /> : <span>{t("Chưa có ảnh")}</span>
+  return src && !broken ? <img loading={lazy ? 'lazy' : 'eager'} width="720" height="405" src={src} alt={alt} onError={() => setBroken(true)} /> : <span>{t("Chưa có ảnh")}</span>
 }
 
 export function DestinationListPage() {
@@ -32,15 +32,19 @@ export function DestinationListPage() {
   const [region, setRegion] = useState('')
   const places = destinations.filter(p => (!region || p.region === region) && (kind==='all' || p.kind===kind))
   return <section className="guide container">
-    <p className="eyebrow">QUẢNG NGÃI GO</p><h1>{t("Địa điểm & thuyết minh")}</h1>
+    <header className="guide-heading"><div><p className="eyebrow">QUẢNG NGÃI GO</p><h1>{t("Địa điểm & thuyết minh")}</h1></div>
+      <Link to="/#home-search" className="button button-soft"><Search size={18} />{t('Tìm kiếm')}</Link>
+    </header>
+    <div className="guide-tools">
     <label>{t("Vùng khám phá")} <select value={region} onChange={e => setRegion(e.target.value)}><option value="">{t("Cả tỉnh")}</option><option value="bien-dao">{t("Biển đảo")}</option><option value="dong-bang-do-thi">{t("Đồng bằng – đô thị")}</option><option value="nui-rung">{t("Núi rừng")}</option></select></label>
     <div className="guide-filters" role="group" aria-label={t("Danh mục")}>
       {Object.entries(categories).map(([key,label]) => <button key={key} aria-pressed={kind===key}
         onClick={() => setParams(key==='all'? {} : {loai:key})}>{t(label)}</button>)}
     </div>
+    </div>
     {!places.length && <p role="status">{t("Chưa có địa điểm trong danh mục này.")} <Link to="/diem-den">{t("Xem tất cả")}</Link></p>}
     <div className="guide-list">{places.map(p => <Link key={p.id} to={`/diem-den/${p.id}`} state={{kind}}>
-      <div className="guide-frame"><Picture src={p.coverUrl} alt={p.name}/></div>
+      <div className="guide-frame"><Picture lazy src={p.coverUrl} alt={p.name}/></div>
       <h2>{t(p.name)}</h2><p>{p.area} · {t(p.ticket.label)}</p>
     </Link>)}</div>
   </section>
@@ -69,7 +73,7 @@ function AudioGuide({place}:{place:Destination}) {
   function sync() {
     if (ref.current) { setElapsed(ref.current.currentTime); setIndex(pickCueIndex(ref.current.currentTime,cues)) }
   }
-  return <section>
+  return <section className="guide-listen">
     <figure>
       <div className="guide-frame"><Picture key={index} src={cue?.imageUrl || place.coverUrl} alt={cue?.caption || place.name}/></div>
       <figcaption>{t(cue?.caption || place.name)} {t("· Tranh minh họa")}</figcaption>
@@ -105,12 +109,15 @@ export function DestinationDetailPage() {
   if (!place) return <NotFoundPage/>
   return <article className="guide container">
     <Link to="/diem-den"><ArrowLeft size={18}/> {t("Tất cả địa điểm")}</Link>
-    <h1>{t(place.name)}</h1>
-    <FavoriteButton key={place.id} kind="place" id={place.id} />
+    <header className="guide-heading">
+      <div><p className="guide-location"><MapPin size={17}/>{place.area}{t(", tỉnh Quảng Ngãi")}</p><h1>{t(place.name)}</h1></div>
+      <DetailActions key={place.id} kind="place" id={place.id} title={t(place.name)} />
+      <Link className="button button-soft" to={`/ban-do?place=${encodeURIComponent(place.id)}`}>{t('Chỉ đường')}</Link>
+    </header>
     <div className="guide-meta"><span><Ticket size={18}/> {t("Giá vé:")} {t(place.ticket.label)}</span>
       <span><Clock size={18}/> {t("Giờ mở cửa:")} {t(place.hours.label)}</span></div>
     <small>{t("Giá vé và giờ mở cửa là dữ liệu mẫu, chưa xác minh.")}</small>
     <AudioGuide key={`${place.id}-${lang}`} place={place}/>
-    <p>{place.area}{t(", tỉnh Quảng Ngãi")}</p><ReportWrongInfo key={place.id} id={place.id} />
+    <ReportWrongInfo key={place.id} id={place.id} />
   </article>
 }

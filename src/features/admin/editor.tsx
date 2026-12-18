@@ -345,7 +345,7 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
         </div>
       ))}
       {draft && (
-        <form
+        <form className="record-editor"
           onSubmit={(e) => {
             e.preventDefault()
             void save()
@@ -363,8 +363,10 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
                 change={(val) => set((prev) => ({ ...prev, [k]: val }))}
               />
             ))}
-          <button>{t("Lưu thay đổi")}</button>
-          <button type="button" onClick={() => set(null)}>{t("Hủy")}</button>
+          <div className="record-actions">
+            <button type="submit">{t("Lưu thay đổi")}</button>
+            <button type="button" onClick={() => set(null)}>{t("Hủy")}</button>
+          </div>
         </form>
       )}
     </section>

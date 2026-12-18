@@ -12,3 +12,6 @@
 .journal-entry time { font-size:13px; }
 .journal-entry .food-link { gap:6px; margin-right:12px; }
 .journal-photo { width:min(100%,320px); max-height:260px; object-fit:contain; object-position:left; margin-top:8px; border-radius:var(--radius-sm); }
+.journal-fields>* { min-width:0; }
+.journal-entry { border-radius:var(--radius-md); padding:16px; }
+.journal-entry:focus-within { box-shadow:var(--shadow-card); }

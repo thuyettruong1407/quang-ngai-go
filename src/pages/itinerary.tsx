@@ -1,6 +1,6 @@
 import { useLocale } from '../lib/locale'
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, BookOpen, Trash2, X } from 'lucide-react'
 import { itineraries } from '../data/itineraries'
 import { areas } from '../data/weather-areas'
@@ -16,11 +16,11 @@ import '../features/itinerary/trip.css'
 
 const levels = [1, 2, 3] as const
 const services = [
-  ['Tìm vé tàu', 'vé tàu Sa Kỳ Lý Sơn'],
-  ['Tìm homestay', 'homestay Quảng Ngãi'],
-  ['Thuê xe', 'thuê xe Quảng Ngãi'],
-  ['Xe lên Măng Đen', 'xe Quảng Ngãi đi Măng Đen'],
-  ['Tour địa phương', 'tour địa phương Quảng Ngãi'],
+  ['Tìm vé tàu', 'vé tàu'],
+  ['Tìm homestay', 'homestay'],
+  ['Thuê xe', 'thuê xe'],
+  ['Xe lên Măng Đen', 'xe Măng Đen'],
+  ['Tour địa phương', 'tour'],
 ]
 function scroll(id: string) {
   requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }))
@@ -85,11 +85,16 @@ function Planner({ uid }: { uid?: string }) {
   }
   return (
     <article className="container trip">
-      <header className="trip-hero">
+      <header className="trip-hero"><div>
         <p className="eyebrow">{t("QUẢNG NGÃI GO · SỔ TAY RIÊNG")}</p>
         <h1>{t("Sổ tay hành trình")}</h1>
+      </div><nav aria-label={t('Lịch trình')}>
+          <a href="#notebook">{t('Lịch trình đã chốt')}</a>
+          <a href="#goi-y">{t('Xem gợi ý theo mùa ↓')}</a>
+          <a href="#trip-services">{t('Dịch vụ cho chuyến đi')}</a>
+        </nav>
       </header>
-      <section>
+      <section id="notebook">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2>{t("Lịch trình đã chốt")}</h2>
           {book.trip && (
@@ -156,22 +161,16 @@ function Planner({ uid }: { uid?: string }) {
         ))}
       </section>
       <SeasonGuide prefs={prefs} sea={sea} highland={highland} notify={notify} choose={choose} />
-      <div className="trip-columns">
+      <div className="trip-columns" id="trip-services">
         <section className="trip-book">
           <h3>{t("Dịch vụ cho chuyến đi")}</h3>
-          <p>{t("Tra cứu trên Google Maps và xác nhận giá với nhà cung cấp.")}</p>
+          <p>{t("Tìm trên bản đồ và xác nhận giá với nhà cung cấp.")}</p>
           <div className="flex flex-wrap gap-2">
             {services.map(([label, query]) => (
-              <a
-                key={label}
-                target="_blank"
-                rel="noopener noreferrer"
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`}
-                onClick={() => notify(t("{} · Mở Google Maps ở tab mới.", label))}
-              >
+              <Link key={label} to={`/ban-do?q=${encodeURIComponent(query)}`}>
                 {t(label)}
                 <ArrowUpRight size={14} />
-              </a>
+              </Link>
             ))}
           </div>
         </section>

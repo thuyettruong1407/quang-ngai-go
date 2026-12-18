@@ -1,8 +1,9 @@
 import { useLocale } from '../../lib/locale'
 import { useEffect, useState } from 'react'
-import { Anchor, MapPin, RefreshCw, Wind } from 'lucide-react'
+import { ChevronDown, Anchor, MapPin, RefreshCw, Wind } from 'lucide-react'
 import { useForecast } from '../weather/use-forecast'
 import { useFerryClock } from './use-ferry'
+import { Link } from 'react-router-dom'
 import { samples, vnClock } from './schedule'
 import { FerryTicket } from './ferry-ticket'
 import { directions, type Direction, type FerryResponse } from './port-types'
@@ -21,9 +22,13 @@ export function FerryBoard() {
   const { t } = useLocale()
   const [expanded, setExpanded] = useState(false)
   return <section className="container home-section port-board" aria-labelledby="ferry-title">
-    <div className="home-section-heading ferry-heading" role="button" tabIndex={0} aria-expanded={expanded} aria-controls="ferry-content" onClick={() => setExpanded(value => !value)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setExpanded(value => !value) } }}>
-      <div><p className="eyebrow"><Anchor size={14} /> {t('BẢNG GIỜ TÀU')}</p><h2 id="ferry-title">{t('Lịch tàu cao tốc Lý Sơn hôm nay')}</h2></div>
-    </div>
+    <h2 className="ferry-heading disclosure-heading" id="ferry-title">
+      <button type="button" aria-expanded={expanded} aria-controls="ferry-content" onClick={() => setExpanded(value => !value)}>
+        <Anchor size={22} aria-hidden="true" />
+        <span>{t('Lịch tàu cao tốc Lý Sơn hôm nay')}</span>
+        <ChevronDown aria-hidden="true"/>
+      </button>
+    </h2>
     <div id="ferry-content" hidden={!expanded}>{expanded && <FerryContent />}</div>
   </section>
 }
@@ -82,6 +87,6 @@ function FerryContent() {
         {s.note && <small>{t(s.note)}</small>}
       </li>
     })}</ul> : <ul className="grid gap-3">{trips.map(({trip,direction:d},i)=><FerryTicket key={`${d}-${i}`} trip={trip} direction={d} day={day} timing={['Tạm hoãn','Trễ giờ'].includes(trip.status) ? undefined : timing(trip.departureTime)}/>)}</ul>}
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-teal-900/15 pt-4"><div><strong>{t("Cảng Sa Kỳ")}</strong><p className="text-sm">{t("Xã Bình Châu, H. Bình Sơn · Cách TP. Quảng Ngãi khoảng 20 km")}</p></div><a className="button button-soft" href="https://www.google.com/maps/search/?api=1&query=C%E1%BA%A3ng+Sa+K%E1%BB%B3+Qu%E1%BA%A3ng+Ng%C3%A3i" target="_blank" rel="noopener noreferrer"><MapPin size={16}/> {t("Xem vị trí cảng")}</a></div>
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-teal-900/15 pt-4"><div><strong>{t("Cảng Sa Kỳ")}</strong><p className="text-sm">{t("Xã Bình Châu, H. Bình Sơn · Cách TP. Quảng Ngãi khoảng 20 km")}</p></div><Link className="button button-soft" to="/ban-do?q=Cảng+Sa+Kỳ"><MapPin size={16}/> {vi?'Tìm cảng trên bản đồ':'Find port on map'}</Link></div>
   </div>
 }

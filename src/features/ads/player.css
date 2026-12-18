@@ -84,7 +84,7 @@
   overflow: hidden;
 }
 .ad-copy strong { font: 800 clamp(.875rem, 8cqi, 1.18rem)/1.35 var(--heading); letter-spacing: -.025em; }
-.ad-category { font-size: .68rem; font-weight: 700; color: var(--color-leaf); letter-spacing: .07em; text-transform: uppercase; -webkit-line-clamp: 1; }
+.ad-category { font-size: .68rem; font-weight: 700; color: var(--color-leaf-deep); letter-spacing: .07em; text-transform: uppercase; -webkit-line-clamp: 1; }
 .ad-description { font-size: clamp(.75rem, 6cqi, .875rem); line-height: 1.45; color: var(--color-muted); }
 .ad-cta { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; font-size: .8rem; font-weight: 700; color: var(--color-leaf-deep); }
 .ad-cta svg { width: 16px; height: 16px; flex: none; transition: transform 200ms; }
@@ -92,7 +92,7 @@
 /* Stretch only the link's hit area. Native buttons remain separate, above it. */
 .ad-card a.ad-face::before { content: ''; position: absolute; inset: 0; z-index: 1; }
 .ad-card a.ad-face > * { position: relative; z-index: 1; }
-.ad-card:has(a:focus-visible), .ad-card:focus-visible { outline: 3px solid var(--color-leaf); outline-offset: 3px; }
+.ad-card:has(a:focus-visible), .ad-card:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .ad-actions { position: relative; z-index: 2; display: flex; align-items: center; gap: 4px; margin-top: 4px; transition: opacity 180ms; pointer-events: none; }
 .ad-count { color: var(--color-muted); font: 600 11px/1 var(--heading); font-variant-numeric: tabular-nums; }
 .ad-card .ad-close { margin-left: auto; }

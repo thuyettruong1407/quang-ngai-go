@@ -42,9 +42,9 @@ function Outlook({ data, area }: { data: Forecast; area: WeatherArea }) {
 
   const n = data.now, alert = advisory(data), month = Number(n.time.slice(5, 7))
   const note = area.id === 'gps' ? 'Khí hậu thay đổi theo địa hình. Hãy đối chiếu dự báo tại điểm đến trước khi khởi hành.' : area.id === 'mang-den' ? 'Ở cao nguyên, sáng sớm và chiều tối có thể se lạnh. Mang áo khoác nhẹ khi đi bộ.' : month >= 9 && month <= 11 ? 'Mùa mưa miền Trung: kiểm tra bản tin bão, lũ và lịch tàu trước chuyến đi.' : month >= 5 && month <= 8 ? 'Mùa hè: mang nước, đồ chống nắng và áo mưa nhẹ cho những cơn mưa chiều.' : 'Ven biển có thể nhiều gió. Kiểm tra lịch tàu nếu đi đảo.'
-  return <><section className="wx-now"><p className="eyebrow">{t("HIỆN TẠI ·")} {n.time.slice(11)} {t("· GIỜ VIỆT NAM")}</p><h2>{t(area.name)}</h2><p className="wx-temp">{n.temp ?? '—'}°C <span>{t(condition(n.code))}</span></p><dl>{[['Độ ẩm', `${n.humidity ?? '—'}%`], [t('Mưa ({} phút)', n.interval / 60), `${n.rain ?? '—'} mm`], ['Gió', `${n.wind ?? '—'} km/h`]].map(([label, val]) => <div key={label}><dt>{t(label)}</dt><dd>{val}</dd></div>)}</dl></section>
+  return <><div className="wx-outlook"><section className="wx-now"><p className="eyebrow">{t("HIỆN TẠI ·")} {n.time.slice(11)} {t("· GIỜ VIỆT NAM")}</p><h2>{t(area.name)}</h2><p className="wx-temp">{n.temp ?? '—'}°C <span>{t(condition(n.code))}</span></p><dl>{[['Độ ẩm', `${n.humidity ?? '—'}%`], [t('Mưa ({} phút)', n.interval / 60), `${n.rain ?? '—'} mm`], ['Gió', `${n.wind ?? '—'} km/h`]].map(([label, val]) => <div key={label}><dt>{t(label)}</dt><dd>{val}</dd></div>)}</dl></section>
     {(alert.rain || alert.wind || alert.fog) && <aside className="wx-alert" role="status"><h3>{t("Lưu ý trong 24 giờ tới")}</h3>{alert.rain && <p>{t("Có thể mưa lớn: từ 10 mm trong một giờ.")}</p>}{alert.wind && <p>{t("Có thể có gió mạnh: từ 40 km/h.")}</p>}{alert.fog && <p>{t("Sương mù có thể giảm tầm nhìn trên đèo.")}</p>}{alert.wind && area.id === 'ly-son' && <p>{t("Kiểm tra bản tin biển động và thông báo của cảng trước khi ra đảo.")}</p>}<small>{t("Ngưỡng tham khảo từ mô hình, không thay thế cảnh báo khí tượng chính thức.")}</small></aside>}
-    <HourlyStrip hours={data.hours} /><aside className="wx-note"><h3>{t("Ghi chú mùa · Tháng")} {month}</h3><p>{t(note)}</p></aside></>
+    </div><HourlyStrip hours={data.hours} /><aside className="wx-note"><h3>{t("Ghi chú mùa · Tháng")} {month}</h3><p>{t(note)}</p></aside></>
 }
 function RegionWeather({ area }: { area: WeatherArea }) {
   const { t } = useLocale()
@@ -56,7 +56,7 @@ export function WeatherPage() {
   const { t } = useLocale()
 
   const [area, choose] = useState(areas[0]), { result, retry } = useForecast(area)
-  return <section className="container wx"><p className="eyebrow"><CloudSun size={18} /> {t("BẢN TIN HÀNH TRÌNH")}</p><h1>{t("Thời tiết Quảng Ngãi")}</h1><Alerts/><AreaPicker area={area} choose={choose} />
+  return <section className="container wx"><header className="wx-header"><p className="eyebrow"><CloudSun size={18} /> {t("BẢN TIN HÀNH TRÌNH")}</p><h1>{t("Thời tiết Quảng Ngãi")}</h1></header><Alerts/><AreaPicker area={area} choose={choose} />
     {result?.data ? <Outlook data={result.data} area={area} /> : result?.error ? <div className="wx-note" role="status"><p>{t(result.error)}</p><button onClick={retry}>{t("Thử lại")}</button></div> : <p role="status">{t("Đang tải dự báo cho")} {t(area.name)}…</p>}
     <section className="wx-compare"><h2>{t("Từ đảo lên cao nguyên")}</h2><div className="wx-compare-grid"><RegionWeather area={areas[1]} /><RegionWeather area={areas[3]} /></div><p>{t("Măng Đen cao khoảng 1.200 m. Mang theo áo ấm và tránh đi đèo khi sương dày.")}</p></section><footer>{t("Nguồn dự báo:")} <a href="https://open-meteo.com/">Open-Meteo</a> {t("· Giờ Việt Nam (UTC+7)")}</footer></section>
 }

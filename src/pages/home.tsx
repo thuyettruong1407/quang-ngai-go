@@ -1,7 +1,7 @@
 import { FerryBoard } from '../features/ferry/ferry-board'
 import { Footer } from '../components/layout/footer'
 import { FestivalBoard } from '../features/festivals/festival-board'
-import { ArrowRight, Utensils, Waves, Mountain, Landmark, Search } from 'lucide-react'
+import { ArrowRight, Utensils, Waves, Mountain, Landmark, Search, WifiOff, BookOpen } from 'lucide-react'
 import { Promotion } from '../components/home/promotion'
 import { AdPlaylistPlayer } from '../features/ads/AdPlaylistPlayer'
 import { useAds } from '../features/ads/store'
@@ -37,15 +37,18 @@ export function HomePage() {
 
   return <>
     <HomeBanner><HomeSearch value={query} onChange={setQuery} /></HomeBanner>
-    <PremiumBanner/>
+
     {normalizedQuery && <p role="status" className="container search-count">{vi ? 'Kết quả' : 'Results'}: {places.length + eateries.length}</p>}
     <div className="container home-regions">
       <Link className="home-region bien" to="/ban-do"><Waves/>{t('Biển đảo')}<small>Lý Sơn · Mỹ Khê · Sa Huỳnh</small></Link>
       <Link className="home-region dong" to="/diem-den"><Landmark/>{t('Đồng bằng – đô thị')}<small>Thiên Ấn · Trà Khúc</small></Link>
       <Link className="home-region nui" to="/ban-do"><Mountain/>{t('Núi rừng')}<small>Măng Đen · Kon Tum</small></Link>
     </div>
-    {tier !== 'premium' && ads?.enabled && <AdPlaylistPlayer config={ads} />}
-    <div className="container home-intro-row"><WeatherChip /></div>
+    <div className="container home-intro-row">
+      <WeatherChip />
+      <Link to="/ngoai-tuyen"><WifiOff size={18} />{vi ? 'Ngoại tuyến' : 'Offline'}</Link>
+      <Link to="/blog"><BookOpen size={18} />{t('Blog Du lịch')}</Link>
+    </div>
     <Alerts/>
     {!db && <small className="container demo-note">{t('Sổ tay mẫu · Chưa kết nối Firebase')}</small>}
     {(placesError || partnersError) && <p className="container" role="alert">{vi ? 'Chưa tải được một số địa điểm. Hãy kiểm tra kết nối.' : 'Some places could not be loaded. Check your connection.'}</p>}
@@ -54,12 +57,14 @@ export function HomePage() {
       <div className="home-section-heading"><div><p className="eyebrow">{t('ĐI ĐÂU CŨNG THẤY THƯƠNG')}</p><h2>{t('Địa điểm nổi bật')}</h2></div><Link className="section-link" to="/diem-den">{t('Tất cả địa điểm')} <ArrowRight size={16} /></Link></div>
       <div className="places-grid">{places.map(place => <PlaceCard key={place.id} place={place} />)}</div>
     </section>}
+    {tier !== 'premium' && ads?.enabled && <AdPlaylistPlayer config={ads} />}
     {eateries.length > 0 && <section className="home-section eatery-section container">
       <div className="home-section-heading"><div><p className="eyebrow"><Utensils size={13} /> {t('ĂN GÌ HÔM NAY?')}</p><h2>{t('Quán đề xuất')}</h2></div><Link className="section-link" to="/an-gi">{t('Xem tất cả')} <ArrowRight size={16} /></Link></div>
       <div className="eateries-grid">{eateries.map(eatery => <EateryCard key={eatery.id} eatery={eatery} />)}</div>
     </section>}
     {!catalogLoading && !hasResults && !placesError && <section role="status" className="home-empty container"><Search/><h2>{t('Chưa tìm thấy điều bạn muốn')}</h2><p>{t('Thử tìm “Lý Sơn”, “biển” hoặc “don” nhé.')}</p><button className="button button-soft" onClick={() => setQuery('')}>{t('Xóa tìm kiếm')}</button></section>}
-    <section className="container home-section"><div className="home-section-heading"><div><p className="eyebrow">QUẢNG NGÃI GO · BLOG</p><h2>{t('Blog Du lịch')}</h2></div><Link className="section-link" to="/blog">{vi ? 'Đọc & chia sẻ câu chuyện' : 'Read & share stories'} <ArrowRight size={16} /></Link></div></section>
+    <section className="container home-section story-invite"><div className="home-section-heading"><div><p className="eyebrow">QUẢNG NGÃI GO · BLOG</p><h2>{t('Blog Du lịch')}</h2></div><Link className="section-link" to="/blog">{vi ? 'Đọc & chia sẻ câu chuyện' : 'Read & share stories'} <ArrowRight size={16} /></Link></div></section>
+    <PremiumBanner/>
     <SeasonGuide />
     <FestivalBoard />
     {tier !== 'premium' && !ads && source !== 'loading' && <Promotion />}

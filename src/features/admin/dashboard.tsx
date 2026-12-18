@@ -240,14 +240,17 @@ export default function Dashboard() {
       <nav aria-label={t("Quản trị")}>
         <small>QUẢNG NGÃI GO</small>
         <h1>{t("Sổ điều hành")}</h1>
+        <select aria-label={t("Quản trị")} value={tab} onChange={event => set(Number(event.target.value))}>
+          {tabs.map((name, i) => <option key={name} value={i}>{t(name)}</option>)}
+        </select>
         {tabs.map((tabName, i) => (
           <button key={tabName} aria-pressed={tab === i} onClick={() => set(i)}>
             {i + 1}. {t(tabName)}
           </button>
         ))}
       </nav>
-      <main>
-        <h2>{t(tabs[tab])}</h2>
+      <section className="admin-content" aria-labelledby="admin-tab-title">
+        <h2 id="admin-tab-title">{t(tabs[tab])}</h2>
         {tab === 0 ? (
           <>
             <Overview />
@@ -281,7 +284,7 @@ export default function Dashboard() {
             {tab === 4 && <Redeem />}
           </>
         )}
-      </main>
+      </section>
     </section>
   )
 }

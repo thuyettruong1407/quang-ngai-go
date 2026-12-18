@@ -40,7 +40,7 @@ export function Account({ label = 'Đăng nhập' }: { label?: string }) {
       >
         {t(user ? 'Tài khoản' : label)}
       </button>
-      <dialog ref={dialog} className="card-details cloud-form">
+      <dialog ref={dialog} className="card-details cloud-form" aria-label={t("Tài khoản")}>
         <h2>
           {user
             ? t("Tài khoản của bạn")

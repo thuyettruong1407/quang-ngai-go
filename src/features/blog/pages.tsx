@@ -31,20 +31,22 @@ export function BlogList({ mine = false }: { mine?: boolean }) {
       <div className="blog-row"><Link className="blog-primary" to="/blog/viet-bai"><PenLine />{vi ? 'Viết bài Blog' : 'Write a story'}</Link>
         <Link to={mine ? '/blog' : '/blog/bai-cua-toi'}>{mine ? (vi ? 'Tất cả bài viết' : 'All stories') : (vi ? 'Bài của tôi' : 'My posts')}</Link></div>
     </header>
-    <div className="blog-fields blog-filters"><label>{vi ? 'Tìm bài viết' : 'Search stories'}<input type="search" value={search} onChange={e => setSearch(e.target.value)} /></label>
+    <div className="blog-browser"><div className="blog-fields blog-filters"><label>{vi ? 'Tìm bài viết' : 'Search stories'}<input type="search" name="story" value={search} onChange={e => setSearch(e.target.value)} /></label>
       <label>{vi ? 'Khu vực / chủ đề' : 'Region / topic'}<select value={region} onChange={e => setRegion(e.target.value)}><option value="">{vi ? 'Tất cả' : 'All'}</option>{regions.map(r => <option key={r} value={r}>{regionName(r, vi)}</option>)}</select></label></div>
+    <div className="blog-results">
     {loading && <p role="status">{vi ? 'Đang tải bài viết…' : 'Loading stories…'}</p>}
     {error && <p role="alert">{vi ? 'Chưa xác nhận được dữ liệu từ máy chủ. Kiểm tra kết nối; bài viết sẽ cập nhật khi có mạng.' : 'Server data is unavailable. Check your connection; stories update when online.'}</p>}
     {!loading && !error && !visible.length && <div className="blog-empty"><BookOpen /><p>{vi ? 'Chưa có bài viết phù hợp.' : 'No matching stories yet.'}</p></div>}
     <div className="blog-cards">{visible.map(post => {
       const cover = post.contentBlocks.find(b => b.type === 'image'), video = post.contentBlocks.some(b => b.type === 'video')
       return <article className="blog-card" key={post.id}><Link to={`/blog/${post.id}`}>
-        <div className="blog-cover">{cover ? <img src={https(cover.url)} alt="" loading="lazy" onError={e => { e.currentTarget.hidden = true }} /> : <BookOpen aria-hidden="true" />}{video && <span><Film size={14} /> Video</span>}</div>
+        <div className="blog-cover">{cover ? <img src={https(cover.url)} alt="" width="720" height="450" loading="lazy" onError={e => { e.currentTarget.hidden = true }} /> : <BookOpen aria-hidden="true" />}{video && <span><Film size={14} /> Video</span>}</div>
         <div className="blog-card-copy"><small>{regionName(post.region, vi)}</small><h2>{localized(post.titleVi,post.titleEn,lang)}</h2>
           <p>{localized(post.summaryVi,post.summaryEn,lang)}</p><footer>{post.authorName} · {(post.approvedAt ?? post.createdAt).toDate().toLocaleDateString(vi ? 'vi-VN' : 'en-GB')}</footer></div>
       </Link>{mine && <ReviewNote post={post} />}</article>
     })}</div>
     {hasMore && <button type="button" onClick={() => more(count + 12)}>{vi ? 'Tải thêm bài để xem / tìm kiếm' : 'Load more stories to browse / search'}</button>}
+    </div></div>
   </section>
 }
 
@@ -58,8 +60,9 @@ function BlogDetail() {
       else { await navigator.clipboard.writeText(location.href); setMessage(vi ? 'Đã sao chép liên kết.' : 'Link copied.') }
     } catch (e) { if (!(e instanceof Error && e.name === 'AbortError')) setMessage(vi ? 'Không thể chia sẻ. Sao chép đường dẫn trên thanh địa chỉ.' : 'Could not share. Copy the URL from the address bar.') }
   }
-  return <section className="container blog-page"><div className="blog-row"><Link to="/blog">← {vi ? 'Blog Du lịch' : 'Travel blog'}</Link>
+  return <section className="container blog-page blog-reader"><div className="blog-row"><Link to="/blog">← {vi ? 'Blog Du lịch' : 'Travel blog'}</Link>
     {post?.status === 'approved' && <button type="button" onClick={share}><Share2 />{vi ? 'Chia sẻ' : 'Share'}</button>}</div>
+    {!post && <h1 className="sr-only">{vi ? 'Blog Du lịch' : 'Travel blog'}</h1>}
     {loading ? <p role="status">{vi ? 'Đang tải…' : 'Loading…'}</p> : error || !post ? <p role="alert">{vi ? 'Bài viết chưa công khai, không tồn tại hoặc hiện không có kết nối.' : 'This story is not public, does not exist, or is currently unavailable offline.'}</p> : <>
       <ReviewNote post={post} /><p className="blog-byline">{regionName(post.region,vi)} · {(post.approvedAt ?? post.createdAt).toDate().toLocaleDateString(vi ? 'vi-VN' : 'en-GB')}</p><BlogContent draft={post} /></>}
     <p role="status">{message}</p>

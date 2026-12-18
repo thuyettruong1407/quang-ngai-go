@@ -9,3 +9,5 @@
 .festival-card .festival-note{font-size:12px;line-height:1.6}
 @media(max-width:800px){.festival-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.festival-grid{grid-template-columns:1fr}}
+.festival-card { border-top:4px solid var(--color-leaf); }
+.festival-card:has(.upcoming) { border-top-color:var(--color-sun); }

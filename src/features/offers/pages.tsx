@@ -90,19 +90,19 @@ export function VoucherShelf({ tier }: { tier: Tier }) {
 function CompareTable() {
   const { t } = useLocale()
 
-  return <section className="offer-box"><h2>{t("So sánh hai gói")}</h2><table><caption className="sr-only">{t("Quyền lợi của gói Miễn phí và Premium giả lập")}</caption><thead><tr><th scope="col">{t("Quyền lợi")}</th><th scope="col">{t("Miễn phí")}</th><th scope="col">Premium</th></tr></thead><tbody>
+  return <section className="offer-box offer-comparison" id="compare"><h2>{t("So sánh hai gói")}</h2><table><caption className="sr-only">{t("Quyền lợi của gói Miễn phí và Premium giả lập")}</caption><thead><tr><th scope="col">{t("Quyền lợi")}</th><th scope="col">{t("Miễn phí")}</th><th scope="col">Premium</th></tr></thead><tbody>
     {[
       ['Thuyết minh audio', 'Không', 'Có'], ['Bản đồ, ăn gì, thời tiết', 'Có', 'Có'], ['Lịch trình', 'Thủ công', 'Thủ công và gợi ý với AI'],
       ['Voucher', 'Voucher Basic', 'Voucher Basic và Voucher Premium'], ['Quản lý chi phí, Recap, tải lịch', 'Không', 'Có'], ['Quảng cáo', 'Có', 'Không'],
-    ].map(([label, free, premium]) => <tr key={label}><th scope="row">{t(label)}</th><td>{t(free)}</td><td>{t(premium)}</td></tr>)}
-    <tr className="offer-price-row"><th scope="row">{t('Giá gói')}</th><td>{t('0 ₫')}</td><td><strong>{t('39.000 ₫/7 ngày')}</strong><span>{t(' hoặc ')}</span><strong>{t('119.000 ₫/1 tháng')}</strong></td></tr>
+    ].map(([label, free, premium]) => <tr key={label}><th scope="row">{t(label)}</th><td data-plan={t("Miễn phí")}>{t(free)}</td><td data-plan="Premium">{t(premium)}</td></tr>)}
+    <tr className="offer-price-row"><th scope="row">{t('Giá gói')}</th><td data-plan={t("Miễn phí")}>{t('0 ₫')}</td><td data-plan="Premium"><strong>{t('39.000 ₫/7 ngày')}</strong><span>{t(' hoặc ')}</span><strong>{t('119.000 ₫/1 tháng')}</strong></td></tr>
   </tbody></table></section>
 }
 export function OffersPage() {
   const { t } = useLocale()
   const { user } = useSession()
   const tier = usePlan()
-  return <article className="container offers"><header className="offer-heading"><p className="eyebrow">{t("SỔ PHIẾU QUẢNG NGÃI GO")}</p><h1>{t("Ưu đãi & Premium")}</h1><p>{db?t("Gói tài khoản:"):t("Gói trên máy này:")} <strong>{t(planLabels[tier])}</strong></p><Link className="button button-primary" to="/uu-dai/mua-goi">{tier === 'free' ? t("Tìm hiểu gói Premium") : t("Quản lý gói")}</Link></header>
+  return <article className="container offers"><header className="offer-heading"><p className="eyebrow">{t("SỔ PHIẾU QUẢNG NGÃI GO")}</p><h1>{t("Ưu đãi & Premium")}</h1><p>{db?t("Gói tài khoản:"):t("Gói trên máy này:")} <strong>{t(planLabels[tier])}</strong></p><Link className="button button-primary" to="/uu-dai/mua-goi">{tier === 'free' ? t("Tìm hiểu gói Premium") : t("Quản lý gói")}</Link> <a href="#compare" className="button">{t("So sánh hai gói")}</a></header>
     <VoucherShelf key={`${user?.uid ?? 'guest'}:${tier}`} tier={tier} /><CompareTable /></article>
 }
 export function CheckoutPage() {
@@ -117,7 +117,7 @@ export function CheckoutPage() {
     status(ok ? t("Đã chuyển sang {} trên máy này.", planLabels[next]) : 'Không lưu được gói trên máy này. Trạng thái gói chưa thay đổi.')
     setTarget(null)
   }
-  return <article className="container offers"><Link className="food-link" to="/uu-dai">{t("← Kho voucher")}</Link><header className="offer-heading"><p className="eyebrow">{t("QUẦY ĐỔI GÓI · GIẢ LẬP")}</p><h1>{t("Premium Quảng Ngãi GO")}</h1><p>{t("Giá minh họa:")} <strong>{t("39.000 ₫/7 ngày hoặc 119.000 ₫/1 tháng")}</strong>{t(". Không thu tiền, không tự động gia hạn và không yêu cầu thông tin thẻ.")}</p></header>
+  return <article className="container offers checkout"><Link className="food-link" to="/uu-dai">{t("← Kho voucher")}</Link><header className="offer-heading"><p className="eyebrow">{t("QUẦY ĐỔI GÓI · GIẢ LẬP")}</p><h1>{t("Premium Quảng Ngãi GO")}</h1><p>{t("Giá minh họa:")} <strong>{t("39.000 ₫/7 ngày hoặc 119.000 ₫/1 tháng")}</strong>{t(". Không thu tiền, không tự động gia hạn và không yêu cầu thông tin thẻ.")}</p></header>
     <section className="offer-box"><h2>{t("Gói hiện tại:")} {t(planLabels[tier])}</h2><p>{t("Premium mở thêm lịch trình và mã QR của các phiếu Premium còn hạn. Đổi gói không ảnh hưởng nhật ký hoặc nhận xét của bạn.")}</p><button className="button button-primary" onClick={() => { status(''); setTarget(next) }}>{next === 'premium' ? t("Kích hoạt Premium (demo)") : t("Quay về miễn phí")}</button><p role="status">{t(message)}</p></section>
     {target === next && <Modal title={t("Chuyển sang {}?", planLabels[next])} close={() => setTarget(null)}><p>{t("Không thu tiền. Chỉ lưu trên trình duyệt này.")}</p>{next === 'premium' && <label>{t("Thời hạn")} <select value={days} onChange={e => setDays(e.target.value === '30' ? 30 : 7)}><option value={7}>{t("7 ngày · 39.000 ₫")}</option><option value={30}>{t("1 tháng · 119.000 ₫")}</option></select></label>}<button className="button button-primary" onClick={confirm}>{t("Xác nhận đổi gói")}</button></Modal>}
   </article>

@@ -4,8 +4,13 @@ import { PrivacyNote } from '../features/profile/sections'
 export function LegalPage() {
   const { lang } = useLocale()
   const vi = lang === 'vi'
-  return <article className="container home-section">
+  return <article className="container legal-page">
     <h1>{vi ? 'Thông tin pháp lý' : 'Legal information'}</h1>
+    <nav aria-label={vi ? 'Mục lục' : 'Contents'}>
+      <a href="#ban-quyen">{vi ? 'Bản quyền' : 'Copyright'}</a>
+      <a href="#dieu-khoan">{vi ? 'Điều khoản sử dụng' : 'Terms of use'}</a>
+      <a href="#bao-mat">{vi ? 'Chính sách bảo mật' : 'Privacy policy'}</a>
+    </nav>
     <section id="ban-quyen" className="food-panel">
       <h2>{vi ? 'Bản quyền' : 'Copyright'}</h2>
       <p>© 2026 QUẢNG NGÃI GO. All Rights Reserved.</p>

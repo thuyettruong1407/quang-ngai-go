@@ -2,7 +2,10 @@ import { defineConfig, loadEnv, type Connect } from 'vite'
 import { season } from './api/season.ts'
 import { planner } from './api/planner.ts'
 import { serveFerry } from './server/ferry-handler.ts'
+import { navigation } from './api/navigation/route.ts'
 function attach(server: { middlewares: Connect.Server }) {
+  const maps = loadEnv(serverMode(), process.cwd(), ['MAPBOX_DIRECTIONS_TOKEN', 'VITE_MAPBOX_ACCESS_TOKEN'])
+  server.middlewares.use('/api/navigation/route', (req, res) => void navigation(req, res, maps.MAPBOX_DIRECTIONS_TOKEN || maps.VITE_MAPBOX_ACCESS_TOKEN))
   const env = loadEnv(serverMode(), process.cwd(), 'GEMINI_')
   server.middlewares.use('/api/season', (req, res) => void season(req, res, env.GEMINI_API_KEY))
   const groq = loadEnv(serverMode(), process.cwd(), ['GROQ_API_KEY','VITE_GROQ_API_KEY','GROQ_MODEL'])
@@ -14,12 +17,19 @@ function attach(server: { middlewares: Connect.Server }) {
 function serverMode() {
   return process.env.NODE_ENV === 'production' ? 'production' : 'development'
 }
+function publicMapToken() {
+  const token = loadEnv(serverMode(),process.cwd(),'VITE_MAPBOX_ACCESS_TOKEN').VITE_MAPBOX_ACCESS_TOKEN?.trim()
+  return token?.startsWith('pk.') ? token : ''
+}
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-  envPrefix: ['VITE_FIREBASE_', 'VITE_CLOUDINARY_', 'VITE_BANK_', 'VITE_MAPBOX_', 'VITE_BASE'],
+  envPrefix: ['VITE_FIREBASE_', 'VITE_CLOUDINARY_', 'VITE_BANK_', 'VITE_BASE'],
+  define: {
+    'import.meta.env.VITE_MAPBOX_ACCESS_TOKEN': JSON.stringify(publicMapToken()),
+  },
   plugins: [
     { name: 'season-api', configureServer: attach, configurePreviewServer: attach },
     react(),

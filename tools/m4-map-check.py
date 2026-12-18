@@ -17,6 +17,7 @@ with sync_playwright() as pw:
             route.fulfill(status=204)
     page.route('https://*.mapbox.com/**', fixture)
     page.goto(sys.argv[1] + '/ban-do', wait_until='domcontentloaded')
+    page.locator('.language-dialog button[lang=vi]').click(timeout=10000)
     if len(sys.argv) == 2:
         expect(page.get_by_text('Chưa cấu hình token công khai Mapbox.', exact=False)).to_be_visible()
         expect(page.locator('.mapboxgl-canvas')).to_have_count(0)
@@ -24,14 +25,17 @@ with sync_playwright() as pw:
         pin = page.locator('.atlas-pin').first
         expect(pin).to_be_attached(timeout=20000)
         expect(page.locator('.atlas-preview')).to_have_count(0)
+        expect(page.locator('.tile-status')).to_have_count(0)
         pin.press('Enter')
         card = page.locator('.atlas-preview')
-        link = card.locator('.atlas-directions').get_attribute('href')
+        expect(card.locator('button.atlas-directions')).to_be_enabled()
+        title = card.locator('h2').inner_text()
         for name in ['3D', 'Giao thông', '2D']:
             page.get_by_role('button', name=name, exact=True).click()
             expect(page.locator('.tile-status.loading')).to_have_count(0)
             expect(card).to_be_visible()
-            assert card.locator('.atlas-directions').get_attribute('href') == link
+            expect(card.locator('button.atlas-directions')).to_be_enabled()
+            expect(card.locator('h2')).to_have_text(title)
             expect(pin).to_be_attached()
         page.get_by_label('Đóng xem trước').click()
         page.get_by_label('Tìm địa điểm', exact=True).fill('no_such_place_999')

@@ -1,0 +1,22 @@
+/* Shared interaction states. Keep fixed panels relative to the viewport. */
+@keyframes surface-in { from { opacity:0; transform:translateY(8px); } }
+@keyframes sheet-in { from { opacity:.2; transform:translateY(32px); } }
+@keyframes fade-in { from { opacity:0; } }
+@keyframes pulse { to { opacity:.55; } }
+.skeleton { display:block; min-height:1.5em; border-radius:var(--radius-md); background:var(--color-leaf-soft); animation:pulse 1s ease-in-out infinite alternate; }
+.skeleton-card { min-height:240px; }
+.route-view { animation:fade-in .18s ease-out; }
+.postcard-copy,dialog[open],.trip-toast,.offline-panel,.ranking-list,.scripts,.admin-content { animation:surface-in .22s var(--ease-out); }
+dialog::backdrop { animation:fade-in .16s ease-out; }
+@media(max-width:650px) { dialog.card-details[open],.ranking-filters:modal,dialog.offline-modal[open] { animation:sheet-in .24s var(--ease-out); } }
+:where(.button,button,.cloud-action,.bottom-nav-item,.home-region,.place-card,.eatery-card,.guide-list>a,.blog-card,.ranking-card) { transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease; }
+@media(hover:hover) {
+  :is(.home-region,.place-card,.eatery-card,.guide-list>a,.blog-card,.ranking-card):hover { transform:translateY(-2px); box-shadow:var(--shadow-lift); }
+  :is(.place-image,.eatery-image,.guide-list,.blog-cover) img { transition:transform .3s ease; }
+  :is(.place-card,.eatery-card,.guide-list>a,.blog-card):hover img { transform:scale(1.025); }
+}
+:is(.button,button:not(.mapboxgl-marker),.cloud-action,.home-region,.bottom-nav-item):active:not(:disabled) { transform:scale(.97); }
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after,*::backdrop { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+  :is(.home-region,.place-card,.eatery-card,.guide-list>a,.blog-card,.ranking-card):hover,:is(.place-card,.eatery-card,.guide-list>a,.blog-card):hover img { transform:none; }
+}

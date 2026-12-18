@@ -70,9 +70,11 @@ function Editor({ uid, name, email }: { uid: string; name: string; email: string
     <Link to="/blog/bai-cua-toi">{vi ? 'Bài của tôi →' : 'My posts →'}</Link></div></section>
   return <section className="container blog-page blog-editor">
     <Link to="/blog">← {vi ? 'Blog Du lịch' : 'Travel blog'}</Link>
+    <header className="editor-intro">
     <h1>{vi ? 'Kể một câu chuyện Quảng Ngãi' : 'Tell a Quảng Ngãi story'}</h1>
     <p>{vi ? 'Mỗi khối có định dạng riêng. Có thể viết VI, EN hoặc cả hai; ngôn ngữ còn trống sẽ dùng nội dung đã nhập.' : 'Style each block separately. Write in VI, EN or both; missing translations use the available text.'}</p>
     <small role="status">{durable ? (vi ? 'Bản nháp tự lưu trên thiết bị này.' : 'Draft autosaves on this device.') : (vi ? 'Không lưu được trên thiết bị. Giữ trang mở để tránh mất bản nháp.' : 'Device storage unavailable. Keep this page open to preserve your draft.')}</small>
+    </header>
     <fieldset disabled={busy}>
       <div className="blog-fields"><label>{vi ? 'Tên tác giả công khai' : 'Public author name'}<input maxLength={100} value={draft.authorName} onChange={e => change({ authorName: e.target.value })} /></label>
         <label>{vi ? 'Khu vực / chủ đề' : 'Region / topic'}<select value={draft.region} onChange={e => change({ region: e.target.value as Draft['region'] })}>{regions.map(r => <option key={r} value={r}>{regionName(r, vi)}</option>)}</select></label></div>

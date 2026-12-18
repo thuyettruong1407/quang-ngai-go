@@ -1,7 +1,7 @@
 import { useLocale } from '../../lib/locale'
 import { Account } from '../../features/auth/account'
 import { useSession } from '../../lib/session'
-import { Search, MapPin } from 'lucide-react'
+import { Search, MapPin, Crown, UserRound, Settings } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
 import { NAV_ITEMS } from '../../lib/nav'
 import { LanguageSwitch } from './language'
@@ -19,7 +19,8 @@ export function Header() {
       <NavLink to="/blog">Blog</NavLink>
     </nav>
     <LanguageSwitch />
-    <div className="nav-toolbar"><Link className="cloud-action premium-nav" to="/uu-dai">Premium</Link><Account/>{profile?.role==='admin'&&!profile.locked&&<Link className="cloud-action" to="/admin">{t("Quản trị")}</Link>}</div>
+    <div className="nav-toolbar"><Link className="cloud-action premium-nav" to="/uu-dai"><Crown size={17} aria-hidden="true"/><span>Premium</span></Link>
+      <span className="account-trigger"><UserRound size={18} aria-hidden="true"/><Account/></span>{profile?.role==='admin'&&!profile.locked&&<Link className="cloud-action admin-link" to="/admin"><Settings size={18} aria-hidden="true"/><span>{t("Quản trị")}</span></Link>}</div>
     <Link className="nav-search" to="/#home-search" aria-label={t("Tìm kiếm")}><Search size={19} strokeWidth={1.5} /></Link>
   </header>
 }

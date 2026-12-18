@@ -9,3 +9,21 @@
 .profile-list li { justify-content:space-between; padding:8px 0; border-bottom:1px dashed var(--color-leaf); }
 .profile-list small { display:block; }
 .profile-privacy p + p,.profile-privacy .food-actions { margin-top:12px; }
+
+.passport .profile-heading { background:var(--color-leaf-soft); }
+.passport .profile-heading>a,.recap-lock a { background:var(--color-sun); color:var(--color-ink); border-radius:24px; text-decoration:none; padding:10px 16px; font-weight:750; display:inline-flex; align-items:center; min-height:44px; }
+.passport-nav { margin:0 0 20px; }
+.passport-sections,.passport-settings { display:grid; gap:12px; align-items:start; }
+.passport-settings { margin-top:32px; }
+.passport .food-panel { min-width:0; border-radius:var(--radius-lg); }
+.recap-lock,.recap { max-width:850px; margin-block:30px; }
+.recap-lock { background:var(--color-leaf-soft); text-align:center; }
+.recap-lock a { margin-top:18px; }
+.recap-stats { margin-top:14px; display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.recap-stats strong { font-size:2rem; color:var(--color-leaf-deep); }
+@media(min-width:950px) {
+  .passport-sections { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
+  .passport-settings { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+
+.passport .profile-heading>a { font-size:14px; text-wrap:balance; }

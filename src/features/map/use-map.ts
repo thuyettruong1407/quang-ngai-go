@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import mb, { type Map as GLMap, type GeolocateControl } from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 import './base.css'
+import { gpsOptions } from './navigation/gps'
 import { point, type Point } from '../../lib/coordinates'
 
 export const origin: Point = [108.8045, 15.1205]
@@ -20,6 +21,14 @@ export function useMap() {
   const [position, setPosition] = useState<Point>()
   const [message, setMessage] = useState('')
   const geo = useRef<GeolocateControl | null>(null)
+  const suspendLocation = useCallback(() => {
+    const control = geo.current
+    if (!map || !control || !map.hasControl(control)) return
+    map.removeControl(control)
+    return () => {
+      if (geo.current === control && !map.hasControl(control)) map.addControl(control,'top-right')
+    }
+  }, [map])
 
   useEffect(() => {
     if (!token?.startsWith('pk.') || !canvas.current) return
@@ -36,7 +45,7 @@ export function useMap() {
     })
     instance.addControl(new mb.NavigationControl({ visualizePitch: true }), 'top-right')
     instance.addControl(new mb.FullscreenControl({ container: el.parentElement! }), 'top-right')
-    const control = new mb.GeolocateControl({ trackUserLocation: true, positionOptions: { enableHighAccuracy: true } })
+    const control = new mb.GeolocateControl({ trackUserLocation:true, showAccuracyCircle:true, showUserHeading:true, positionOptions:gpsOptions })
     geo.current = control
     control.on('geolocate', ({ coords }: GeolocationPosition) => {
       setPosition(point(coords.latitude, coords.longitude)); setMessage('Đã xác định vị trí của bạn.')
@@ -70,5 +79,5 @@ export function useMap() {
     map.setStyle(`mapbox://styles/mapbox/${styles[mode]}`, { diff: false, localFontFamily: '', localIdeographFontFamily: 'sans-serif' })
     return () => { map.off('style.load', loaded) }
   }, [map, mode])
-  return { canvas, map, mode, setMode: (next: Mode) => { if (map && next !== mode) { setStatus('loading'); setMode(next) } }, status, position, message, locate: () => geo.current?.trigger(), retry: () => setAttempt(n => n + 1) }
+  return { canvas, map, mode, suspendLocation, setMode: (next: Mode) => { if (map && next !== mode) { setStatus('loading'); setMode(next) } }, status, position, message, locate: () => geo.current?.trigger(), retry: () => setAttempt(n => n + 1) }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CalendarDays, MapPin } from 'lucide-react'
+import { ChevronDown, CalendarDays, MapPin } from 'lucide-react'
 import { useRows } from '../../lib/cloud'
 import { useLocale } from '../../lib/locale'
 import { cachedFestivals, mergeFestivals, parseSpecialFestival, vietnamDate } from '../../lib/festivals'
@@ -9,9 +9,13 @@ export function FestivalBoard() {
   const { t } = useLocale()
   const [expanded, setExpanded] = useState(false)
   return <section id="le-hoi" className="container home-section festival-section" aria-labelledby="festival-title">
-    <div className="home-section-heading festival-heading" role="button" tabIndex={0} aria-expanded={expanded} aria-controls="festival-content" onClick={() => setExpanded(value => !value)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setExpanded(value => !value) } }}>
-      <div><p className="eyebrow"><CalendarDays size={16} /> {t('Lễ hội & văn hóa')}</p><h2 id="festival-title">{t('Lịch lễ hội Quảng Ngãi')}</h2></div>
-    </div>
+    <h2 className="festival-heading disclosure-heading" id="festival-title">
+      <button type="button" aria-expanded={expanded} aria-controls="festival-content" onClick={() => setExpanded(value => !value)}>
+        <CalendarDays size={22} aria-hidden="true" />
+        <span><span className="eyebrow">{t('Lễ hội & văn hóa')}</span>{t('Lịch lễ hội Quảng Ngãi')}</span>
+        <ChevronDown aria-hidden="true" />
+      </button>
+    </h2>
     <div id="festival-content" hidden={!expanded}>{expanded && <FestivalContent />}</div>
   </section>
 }

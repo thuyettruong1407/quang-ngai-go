@@ -61,8 +61,8 @@ export function Transfer() {
     amount = monthly ? 119000 : 39000
   const memo = `QNGO ${profile?.uid ?? ''} ${monthly ? 'M' : 'T'}`
   return (
-    <article className="container food-page cloud-form">
-      <h1>{t("Nâng cấp Premium")}</h1>
+    <article className="container food-page cloud-form checkout transfer">
+      <header className="offer-heading"><h1>{t("Nâng cấp Premium")}</h1></header>
       {!profile ? (
         <Account label={t("Đăng nhập để nâng cấp")} />
       ) : (
