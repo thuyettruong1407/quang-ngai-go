@@ -14,7 +14,7 @@ export type MapPin = Pin & {
 // Các cơ sở mẫu dùng mốc khu vực thay vì giả lập vị trí cửa hàng chính xác.
 export const mapCatalog: Pin[] = [
   ...destinations.map(d => ({...d,category:d.category!,region:d.region!,href:`/diem-den/${d.id}`})),
-  ...eateries.map((e):Pin => { const island = e.area.includes('Lý Sơn'); return {id:e.id,name:e.name,area:e.area,tags:[e.dish],coordinates:island ? [15.38,109.117] : e.area.includes('Tịnh Khê') ? [15.185,108.909] : e.area.includes('Sơn Tịnh') ? [15.185,108.752] : [15.125,108.804],region:island ? 'bien-dao':'dong-bang-do-thi',category:e.kind==='dac-san'?'dac-san':'quan-an',kind:'urban',ticket:{label:e.dish},href:`/an-gi/${e.id}`} }),
+  ...eateries.map((e):Pin => { const island = e.area.includes('Lý Sơn'); return {id:e.id,name:e.name,area:e.area,tags:[e.dish],coordinates:island ? [15.38,109.117] : e.area.includes('Tịnh Khê') ? [15.185,108.909] : e.area.includes('Sơn Tịnh') ? [15.185,108.752] : [15.125,108.804],region:island ? 'bien-dao':'dong-bang-do-thi',category:e.kind==='dac-san-dia-phuong'?'dac-san':'quan-an',kind:'urban',ticket:{label:e.dish},href:`/an-gi/${e.id}`} }),
   ...([
     ['kon-bring','Làng Kon Pring','Xã Măng Đen',14.61,108.30,'lang-cong-dong','Tìm hiểu văn hóa Mơ Nâm; liên hệ làng trước khi đến.'],
     ['ca-phe-mang-den','Cà phê dưới tán thông','Xã Măng Đen',14.586,108.277,'ca-phe','Gợi ý mẫu: cà phê nóng 30.000–45.000 ₫.'],

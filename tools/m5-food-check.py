@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     page.get_by_role('link', name='Tất cả quán ăn', exact=False).click()
     expect(page.locator('.food-grid article')).to_have_count(6)
     page.get_by_role('button', name='Cao hơn').click()
-    page.get_by_role('button', name='Don', exact=True).click()
+    page.get_by_role('button', name='Đặc sản địa phương', exact=True).click()
     expect(page.get_by_role('status')).to_contain_text('Không có quán')
     page.get_by_role('button', name='Xóa bộ lọc').click()
     page.get_by_role('button', name='Hải sản').click()

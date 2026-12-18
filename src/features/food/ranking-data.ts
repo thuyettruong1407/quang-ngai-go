@@ -43,7 +43,7 @@ export function rankEateries(eateries: Partner[], reviews: ReviewRow[], category
     pointReviews.set(review.uid, review)
     byPoint.set(review.point, pointReviews)
   }
-  const entries = eateries.filter(item => item.id && item.name && item.kind !== 'dac-san').map(restaurant => {
+  const entries = eateries.filter(item => item.id && item.name && item.kind !== 'dac-san-dia-phuong').map(restaurant => {
     const list = [...(byPoint.get(restaurant.id)?.values() ?? [])]
     const reviewCount = list.length
     const rating = reviewCount ? list.reduce((sum, review) => sum + review.stars, 0) / reviewCount : null

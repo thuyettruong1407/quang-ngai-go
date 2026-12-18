@@ -1,16 +1,26 @@
 import { useLocale } from '../../lib/locale'
 import { useState } from 'react'
-import { ArrowUpRight, Candy, CookingPot, Fish, MapPin, Soup, Wheat } from 'lucide-react'
+import { ArrowUpRight, Beef, CookingPot, Fish, Flame, MapPin, Soup, Utensils, Wheat } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Partner } from '../../lib/catalog'
 import { dishKinds, tiers } from '../../data/eateries'
 import { ratingLabel, type Review } from '../../lib/food-feedback'
 
-const icons = { don: Soup, com: CookingPot, 'hai-san': Fish, 'dac-san': Candy, 'an-vat': Wheat }
+const icons = {
+  'hai-san': Fish,
+  'mon-ca': Fish,
+  'mon-ga': Beef,
+  'dac-san-dia-phuong': Wheat,
+  'bun-pho': Soup,
+  lau: CookingPot,
+  'do-nuong': Flame,
+  'com-xoi': CookingPot,
+  fallback: Utensils,
+}
 export function EateryCard({ eatery, reviews }: { eatery: Partner; reviews?: Review[] }) {
   const { t } = useLocale()
 
-  const Icon = icons[eatery.kind]
+  const Icon = icons[eatery.kind] ?? icons.fallback
   const [failed, setFailed] = useState(false)
   return <article className="eatery-card"><Link to={`/an-gi/${eatery.id}`}>
     <div className="eatery-image">{eatery.imageUrl && !failed ? <img onError={() => setFailed(true)} width="560" height="350" loading="lazy" src={eatery.imageUrl} alt="" /> : <Icon size={42} strokeWidth={1.3} aria-hidden="true" />}

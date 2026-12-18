@@ -440,7 +440,7 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
         >
           <h3>{t("Biên tập ·")} {draft.name || draft.title}</h3>
           {Object.entries(draft)
-            .filter(([k]) => k !== 'id' && !(table === 'places' && hiddenPlaceFields.has(k)))
+            .filter(([k]) => k !== 'id' && !(table === 'places' && (hiddenPlaceFields.has(k) || (draft.id === 'ly-son' && k === 'area'))))
             .map(([k, v]) => (
               <Field
                 key={k}

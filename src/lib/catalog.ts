@@ -38,7 +38,7 @@ const mountainCafe: Partner = {
   sponsored: false,
   imageUrl: null,
   dish: 'Cà phê phin',
-  kind: 'an-vat',
+  kind: 'dac-san-dia-phuong',
   priceTier: 2,
   menu: [{ id: 'phin', name: 'Cà phê phin', priceVnd: 35000 }],
 }
