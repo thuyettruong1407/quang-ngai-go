@@ -11,7 +11,6 @@ import {
 import { db } from '../../lib/firebase'
 import { useSession } from '../../lib/session'
 import { useRows } from '../../lib/cloud'
-import { seedInitialDataToFirestore } from '../../lib/seed-firestore'
 import { Editor } from './editor'
 import { FerryAdmin } from '../ferry/ferry-admin'
 import { AdsAdmin } from '../ads/AdsAdmin'
@@ -93,8 +92,8 @@ function Moderation() {
   const partner=eateries.rows.find(r=>r.id===point), selected=partner??places.rows.find(r=>r.id===point)
   const users = useRows('users'),
     reviews = useRows('reviews'),
-    reports = useRows('reports'),
-    [msg, status] = useState('')
+    reports = useRows('reports')
+  const [msg, status] = useState('')
   const [now, clock] = useState(Date.now)
   useEffect(() => {
     const timer = window.setInterval(() => clock(Date.now()), 30000)
@@ -236,8 +235,7 @@ export default function Dashboard() {
   const { t } = useLocale()
 
   const { profile, loading } = useSession(),
-    [tab, set] = useState(0),
-    [msg, status] = useState('')
+    [tab, set] = useState(0)
   if (loading) return <p>{t("Đang kiểm tra quyền…")}</p>
   if (!profile || profile.role !== 'admin' || profile.locked)
     return (
@@ -265,18 +263,6 @@ export default function Dashboard() {
         {tab === 0 ? (
           <>
             <Overview />
-            <button
-              onClick={async () => {
-                try {
-                  status('Đang đẩy dữ liệu mẫu…')
-                  await seedInitialDataToFirestore()
-                  status('Đã đẩy dữ liệu mẫu lên Firebase (merge theo ID).')
-                } catch (e) {
-                  status((e as Error).message)
-                }
-              }}
-            >{t("Đẩy dữ liệu mẫu lên Firebase")}</button>
-            <p>{t(msg)}</p>
           </>
         ) : tab === 10 ? <PaymentsAdmin/> : tab === 9 ? <Editor table="festivals" /> : tab === 8 ? <BlogAdmin/> : tab === 7 ? <AdsAdmin/> : tab === 6 ? <FerryAdmin/> : tab === 5 ? (
           <Moderation />

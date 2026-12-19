@@ -7,7 +7,7 @@ Không có cấu hình: `npm ci` rồi `npm run dev` để xem sổ tay mẫu. �
 1. Cài Firebase CLI và Java 21+. Sao chép `.env.example` thành `.env.local`; điền `VITE_FIREBASE_PROJECT_ID=demo-quangngai`, `VITE_FIREBASE_API_KEY=demo-only`, `VITE_FIREBASE_AUTH_DOMAIN=demo-quangngai.firebaseapp.com`, `VITE_FIREBASE_APP_ID=demo-app`, `VITE_FIREBASE_EMULATORS=true`.
 2. `firebase emulators:start --project demo-quangngai`. Chạy `npm run dev` ở terminal khác. Cấu hình emulator chỉ có hiệu lực ở bản dev.
 3. Đăng ký tài khoản. Trong Emulator UI, mở Firestore → `users/{uid}` và đặt `role` thành `admin` cho **đúng tài khoản thử**. Không sửa rules để bootstrap admin.
-4. Vào **Quản trị → Tổng quan → Đẩy dữ liệu mẫu lên Firebase**. Chỉ dùng dữ liệu mẫu trên emulator. Xem [kiểm thử Premium](./PAYMENTS.md).
+4. Vào các màn hình quản trị để nhập dữ liệu cần dùng trên emulator. Không có dữ liệu mẫu nào được tự động ghi vào Firestore. Xem [kiểm thử Premium](./PAYMENTS.md).
 
 ## Kết nối project thật
 

@@ -21,6 +21,8 @@ import {db} from '../lib/firebase'
 import { normalizeVietnamese } from '../lib/search'
 import { usePlan } from '../lib/plan'
 
+const HOME_FEATURED_LIMIT = 8
+
 export function HomePage() {
   const {lang,t} = useLocale()
   const vi = lang === 'vi'
@@ -31,6 +33,7 @@ export function HomePage() {
   const [query, setQuery] = useState('')
   const normalizedQuery = normalizeVietnamese(query)
   const places = useMemo(() => featuredPlaces.filter(place => matches(normalizedQuery, [place.name, place.area, ...(place.tags ?? [])])), [normalizedQuery,featuredPlaces])
+  const featuredHomePlaces = places.slice(0, HOME_FEATURED_LIMIT)
   const eateries = useMemo(() => tier === 'premium' ? [] : sponsoredEateries.filter(eatery => matches(normalizedQuery, [eatery.name, eatery.area, eatery.dish])), [normalizedQuery,tier,sponsoredEateries])
   const hasResults = places.length > 0 || eateries.length > 0
   const catalogLoading = placesLoading || (tier !== 'premium' && partnersLoading)
@@ -53,9 +56,9 @@ export function HomePage() {
     {!db && <small className="container demo-note">{t('Sổ tay mẫu · Chưa kết nối Firebase')}</small>}
     {(placesError || partnersError) && <p className="container" role="alert">{vi ? 'Chưa tải được một số địa điểm. Hãy kiểm tra kết nối.' : 'Some places could not be loaded. Check your connection.'}</p>}
     {catalogLoading && <section className="home-section container" aria-busy="true" aria-label={t('Đang tải')}><div className="places-grid"><span className="skeleton skeleton-card" /><span className="skeleton skeleton-card" /><span className="skeleton skeleton-card" /></div></section>}
-    {places.length > 0 && <section className="home-section container">
+    {featuredHomePlaces.length > 0 && <section className="home-section container">
       <div className="home-section-heading"><div><p className="eyebrow">{t('ĐI ĐÂU CŨNG THẤY THƯƠNG')}</p><h2>{t('Địa điểm nổi bật')}</h2></div><Link className="section-link" to="/diem-den">{t('Tất cả địa điểm')} <ArrowRight size={16} /></Link></div>
-      <div className="places-grid">{places.map(place => <PlaceCard key={place.id} place={place} />)}</div>
+      <div className="places-grid">{featuredHomePlaces.map(place => <PlaceCard key={place.id} place={place} />)}</div>
     </section>}
     {tier !== 'premium' && ads?.enabled && <AdPlaylistPlayer config={ads} />}
     {eateries.length > 0 && <section className="home-section eatery-section container">
