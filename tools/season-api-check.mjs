@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { season } from '../api/season.ts'
+import { seasonResponse as season } from '../api/season.ts'
 
 const weather = { temp: 25, code: 0, rain: 0, wind: 10, humidity: 70 }
 const originalFetch = globalThis.fetch

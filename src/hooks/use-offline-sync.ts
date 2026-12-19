@@ -6,20 +6,7 @@ import { itineraries } from '../data/itineraries'
 import type { Profile } from '../lib/session'
 import { addOfflineMutation, readOfflineMutations, readOfflinePackage, removeOfflineMutation, writeOfflinePackage, type OfflinePackage } from '../lib/offline-db'
 
-const premiumKey = 'qngo:offline-premium:v1'
-function signature(uid: string, until: number) {
-  return Array.from(`${uid}:${until}:quangngai-go`).reduce((hash, char) => ((hash << 5) - hash + char.charCodeAt(0)) | 0, 7).toString(16)
-}
-function cachePremium(uid: string, until: number) {
-  try { localStorage.setItem(premiumKey, JSON.stringify({ v: 1, uid, until, sig: signature(uid, until) })) } catch { /* Storage can be unavailable in private mode. */ }
-}
-function readPremium(uid?: string) {
-  if (!uid) return false
-  try {
-    const value = JSON.parse(localStorage.getItem(premiumKey) ?? 'null')
-    return value?.v === 1 && value.uid === uid && value.until > Date.now() && value.sig === signature(uid, value.until)
-  } catch { return false }
-}
+import { usePlan } from '../lib/plan'
 
 export function useOfflineSync(profile: Profile | null) {
   const uid = profile?.uid
@@ -27,24 +14,17 @@ export function useOfflineSync(profile: Profile | null) {
   const [cached, setCached] = useState<OfflinePackage | null>(null)
   const [syncing, setSyncing] = useState(false)
   const [message, setMessage] = useState('')
-  const [now, setNow] = useState(() => Date.now())
-  const premium = !!profile && !profile.locked && profile.plan !== 'free' && (profile.premiumExpireAt?.toMillis() ?? 0) > now
-  const canUseOffline = premium || readPremium(uid)
+  const canUseOffline = usePlan() === 'premium'
 
   useEffect(() => {
     const update = () => setOnline(navigator.onLine)
     addEventListener('online', update); addEventListener('offline', update)
     return () => { removeEventListener('online', update); removeEventListener('offline', update) }
   }, [])
-  useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(timer) }, [])
   useEffect(() => {
     if (!uid) return
     void readOfflinePackage(uid).then(value => setCached(value ?? null)).catch(() => setCached(null))
-    if (premium) {
-      const until = profile?.premiumExpireAt?.toMillis() ?? 0
-      cachePremium(uid, until)
-    }
-  }, [uid, premium, profile?.premiumExpireAt])
+  }, [uid])
 
   const download = useCallback(async (savedPlaces: string[] = [], checkedIn: string[] = [], savedItineraries: unknown[] = []) => {
     if (!uid || !canUseOffline || !navigator.onLine) return false

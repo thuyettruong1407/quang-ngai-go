@@ -1,3 +1,4 @@
+import { useSession } from '../lib/session'
 import { useLocale } from '../lib/locale'
 import { installApp, usePwa } from '../lib/pwa'
 import { Journal } from '../features/journal/journal'
@@ -12,8 +13,10 @@ export function MePage() {
 
   const pwa = usePwa()
   const tier = usePlan()
+  const until = useSession().profile?.premiumExpireAt
   const [revision, refresh] = useState(0)
   return <section className="container food-page passport"><header className="food-heading profile-heading"><div><ProfileName key={revision} /></div><Link className="food-link" to="/uu-dai">{t("Gói")} {t(planLabels[tier])} {t("· Ưu đãi & Premium →")}</Link></header>
+    {tier === 'premium' && until && <p>Premium đến {until.toDate().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})}</p>}
     <nav className="passport-nav" aria-label={t('Tôi')}>
       <a href="#journal">{t('Nhật ký chuyến đi')}</a>
       <a href="#favorites">{t('Danh sách yêu thích')}</a>

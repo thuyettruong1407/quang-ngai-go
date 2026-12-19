@@ -26,7 +26,7 @@ Mở URL Vite hiển thị trong terminal (thường là `http://localhost:5173`
 
 **Ảnh:** giữ bản gốc ngoài `public`. Cài Pillow nếu cần (`python -m pip install Pillow`), chạy `python tools/compress-image.py photo.jpg public/guides/new-image.webp`, kiểm tra bằng mắt rồi cập nhật tham chiếu. Script không ghi đè, không phóng to; đầu ra tối đa 1280 px và 80 KiB. Không nén lại ảnh đã đạt. `node tools/check-media.mjs` kiểm tra riêng; `python tools/pwa-icons.py` tái tạo bộ icon.
 
-**Phạm vi:** Bản chạy thử lưu nhật ký, đánh giá, ảnh và quyền Premium trên thiết bị. Miễn phí có lịch mẫu Rừng – Biển – Đảo; Premium demo có sổ tay từng ngày, chi phí, xuất lịch và Recap. QR mẫu không đổi được tiền hay hàng hóa. Chưa kết nối thanh toán, đối soát nhà bán hoặc đặt chỗ.
+**Premium:** [VietQR và SePay](./PAYMENTS.md) yêu cầu Firebase và backend Vercel. Bản không có Firebase không cấp quyền trên thiết bị. Không dùng bản tĩnh để bán gói.
 
 **Dữ liệu địa lý:** `src/data/admin-units.ts` là snapshot [Vietnam Provinces API v2, mã tỉnh 51](https://provinces.open-api.vn/api/v2/p/51?depth=2). POI là dữ liệu mẫu riêng, không phải mỗi xã đều có điểm du lịch. Khi thêm điểm, dùng mã xã mới và ghi bí danh cũ vào dữ liệu tìm kiếm. Thời gian di chuyển là ước tính, không phải lịch tàu hay chỉ đường trực tiếp. Bản đồ nền, chỉ đường và dự báo mới cần mạng.
 

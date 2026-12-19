@@ -9,5 +9,5 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [{"collectionGroup":"paymentTransactions","fieldPath":"rawPayload","indexes":[]}]
 }

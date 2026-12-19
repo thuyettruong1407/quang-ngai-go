@@ -1,3 +1,4 @@
+import { auth } from './firebase'
 import type { Preferences } from './match-itinerary'
 import type { Forecast } from './open-meteo'
 import { restore, type Trip } from '../features/itinerary/model'
@@ -5,7 +6,7 @@ import { restore, type Trip } from '../features/itinerary/model'
 export async function analyzeSeason(p: Preferences, sea: Forecast, highland: Forecast) {
   const res = await fetch('/api/season', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { Authorization:`Bearer ${await auth?.currentUser?.getIdToken()}`,  'Content-Type': 'application/json' },
     body: JSON.stringify({ ...p, sea: sea.now, highland: highland.now }),
     signal: AbortSignal.timeout(35000),
   })

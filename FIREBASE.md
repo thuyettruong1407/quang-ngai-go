@@ -7,7 +7,7 @@ Không có cấu hình: `npm ci` rồi `npm run dev` để xem sổ tay mẫu. �
 1. Cài Firebase CLI và Java 21+. Sao chép `.env.example` thành `.env.local`; điền `VITE_FIREBASE_PROJECT_ID=demo-quangngai`, `VITE_FIREBASE_API_KEY=demo-only`, `VITE_FIREBASE_AUTH_DOMAIN=demo-quangngai.firebaseapp.com`, `VITE_FIREBASE_APP_ID=demo-app`, `VITE_FIREBASE_EMULATORS=true`.
 2. `firebase emulators:start --project demo-quangngai`. Chạy `npm run dev` ở terminal khác. Cấu hình emulator chỉ có hiệu lực ở bản dev.
 3. Đăng ký tài khoản. Trong Emulator UI, mở Firestore → `users/{uid}` và đặt `role` thành `admin` cho **đúng tài khoản thử**. Không sửa rules để bootstrap admin.
-4. Vào **Quản trị → Tổng quan → Đẩy dữ liệu mẫu lên Firebase**. Lệnh dùng `setDoc(..., { merge: true })` theo ID cố định, không tạo bản ghi trùng. Các ghim và thực đơn mẫu chưa được xác minh; không có số sao Google dựng sẵn. Nhập điểm Google, số lượt và liên kết sau khi đối chiếu. Để thử Premium tức thì: ở tab Người dùng, chọn `premium_trip` hoặc `premium_year` cho tài khoản thử.
+4. Vào **Quản trị → Tổng quan → Đẩy dữ liệu mẫu lên Firebase**. Chỉ dùng dữ liệu mẫu trên emulator. Xem [kiểm thử Premium](./PAYMENTS.md).
 
 ## Kết nối project thật
 
@@ -15,7 +15,7 @@ Không có cấu hình: `npm ci` rồi `npm run dev` để xem sổ tay mẫu. �
 - Trong Cloudinary → Settings → Upload, tạo upload preset ở chế độ **Unsigned**. Điền `VITE_CLOUDINARY_CLOUD_NAME` và `VITE_CLOUDINARY_UPLOAD_PRESET` vào `.env.local` và môi trường build trên hosting. Preset dùng cho ảnh JPEG sau nén và âm thanh MP3/M4A/OGG của dashboard. Preset unsigned công khai, hãy giới hạn định dạng và quota trên Cloudinary.
 - Điền Web SDK config vào các biến `VITE_FIREBASE_*` trên máy hoặc hosting. Không để `VITE_FIREBASE_EMULATORS=true`. Các biến `VITE_*` là công khai: **không bao giờ đặt service-account JSON, private key hoặc thông tin đăng nhập ngân hàng vào đó**.
 - Đăng nhập Firebase CLI với tài khoản triển khai. Kiểm tra project ID rồi chạy `firebase deploy --only firestore:rules --project YOUR_PROJECT_ID`. Bootstrap admin đầu tiên bằng Firebase Console như bước 3. Nên nhập catalog đã kiểm chứng thay vì công khai seed mẫu.
-- `VITE_BANK_BIN` là mã BIN ngân hàng 6 chữ số; `VITE_BANK_ACCOUNT` là số tài khoản nhận tiền. Giá và nội dung chuyển khoản theo UID được gửi tới **img.vietqr.io** để tạo ảnh QR. Chưa cấu hình thì checkout không nhận yêu cầu chuyển khoản. Admin phải **đối chiếu sao kê** trước khi duyệt. Không có webhook thanh toán.
+- [Thanh toán VietQR, webhook SePay và migration](./PAYMENTS.md). Cần Vercel Functions và Firebase Admin SDK, không chỉ deploy website tĩnh.
 - **Worker thuyết minh local:** sao chép `.env.example` thành file môi trường worker, tạo API key trong Google AI Studio và điền `GEMINI_API_KEY`, `GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta`, `GEMINI_MODEL=gemini-3.5-flash-lite`. Worker gọi API native `POST /v1beta/models/{model}:generateContent` bằng header `x-goog-api-key`, không dùng biến `VITE_*` và không dùng gateway Anthropic. Cấu hình thêm `FIREBASE_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS`, credential Cloudinary server-side, hai voice `EDGE_TTS_*` và `AUDIO_OUTPUT_DIR`. Cài `py -m pip install -r requirements.txt`, rồi chạy `py tools/narration_worker.py --once --limit 1`; lỗi Gemini (HTTP status và nội dung response giới hạn) được ghi vào `places/{id}.error_msg` sau tối đa 3 lần thử.
 - Build lại sau khi thay đổi biến môi trường. Chạy `npm run lint && npm run build`, rồi kiểm tra bằng `npm run preview`. Dùng HTTPS trên thiết bị thật để thử GPS, OAuth và cài PWA.
 
@@ -59,7 +59,7 @@ Bài UI cần Playwright Python, Google Chrome và cổng 4179 trống. Bài qu�
 
 ### Kho voucher
 
-- `vouchers.premium` hiện có là nguồn phân loại: `false` = `free`, `true` = `premium`. Không thêm hệ thống Premium hoặc migration dữ liệu. Voucher thiếu kiểu boolean hợp lệ bị từ chối cho người dùng.
+- `vouchers.premium` hiện có là nguồn phân loại: `false` = `free`, `true` = `premium`. Không cần migration voucher. Voucher thiếu kiểu boolean hợp lệ bị từ chối cho người dùng.
 - Kho dùng truy vấn `visible == true` và `premium == false` cho Free; Premium truy vấn `premium in [false, true]`. Security Rules kiểm tra hồ sơ `plan`, `premiumExpireAt`, `locked` theo giờ máy chủ cho mọi truy vấn/đọc theo ID. Không có REST API voucher riêng.
 - Mã nằm riêng ở `voucherCodes/{id}`. Lấy mã yêu cầu đăng nhập, tài khoản không khóa, quyền tương ứng, còn lượt và còn hạn theo ngày Việt Nam. Kho không dùng phiếu mẫu hoặc snapshot cache để hiển thị phiếu/mã.
 - Đổi tại quầy vẫn do admin xác nhận bằng transaction. Cần **UID khách hàng** xuất trình trong kho, ngoài mã phiếu; giữ hai lịch sử `redemptions`, `voucherRedemptions` và bổ sung `uid` cho lượt mới. Thêm `users/{uid}/voucherUses/{voucherId}` với `voucher`, `uid`, `createdAt` để đánh dấu đã sử dụng cho tài khoản; bản ghi bất biến và Rules kiểm tra Premium của khách, hạn dùng và giảm số lượng trong cùng transaction. Một tài khoản không đổi lại cùng phiếu đã ghi nhận. Lịch sử cũ không có UID được giữ nguyên, không suy diễn người đã dùng.

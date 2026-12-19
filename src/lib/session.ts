@@ -16,7 +16,8 @@ export interface Profile {
   avatar: string
   role: 'admin' | 'user'
   locked: boolean
-  plan: 'free' | 'premium_trip' | 'premium_year'
+  plan: 'free' | 'premium_trip' | 'premium_year' | 'premium_week' | 'premium_month'
+  premiumStatus?: 'active' | 'expired'
   premiumExpireAt: Timestamp | null
   visitedPlaces: string[]
   badges: string[]
@@ -71,13 +72,16 @@ if (auth && db) {
       if (token !== generation) return
       stop = onSnapshot(
         target,
-        (s) =>
+        { includeMetadataChanges: true },
+        (s) => {
+          if (s.metadata.hasPendingWrites || token !== generation) return
           publish({
             user,
             profile: s.exists() ? (s.data() as Profile) : null,
             loading: false,
             error: '',
-          }),
+          })
+        },
         fail,
       )
     } catch (e) {

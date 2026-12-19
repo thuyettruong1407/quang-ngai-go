@@ -1,3 +1,4 @@
+import { activePlan } from '../../lib/plan'
 import { useLocale } from '../../lib/locale'
 import { useState } from 'react'
 import {
@@ -80,7 +81,7 @@ export function Redeem() {
               !(detail.quantity > 0) ||
               !Number.isFinite(expires) || Date.now() > expires ||
               !customer || customer.locked || previous.exists() ||
-              (detail.premium !== false && !(detail.premium === true && ['premium_trip', 'premium_year'].includes(customer.plan) && customer.premiumExpireAt?.toMillis() > Date.now()))
+              (detail.premium !== false && !(detail.premium === true && activePlan(customer,Date.now())))
             )
               throw Error('Mã không hợp lệ, hết hạn hoặc đã hết lượt.')
             t.update(v, { quantity: increment(-1) })

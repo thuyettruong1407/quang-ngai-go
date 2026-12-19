@@ -1,0 +1,16 @@
+.go-pay { max-width: 780px; padding-block: clamp(24px,6vw,72px) var(--bar-space); color:var(--color-ink); overflow-wrap:anywhere }
+.go-pay h1 { margin:24px 0 12px; font:800 clamp(28px,5vw,46px)/1.12 var(--heading); letter-spacing:-.035em }
+.go-pay p { margin:12px 0 20px; line-height:1.65 }
+.go-options { display:grid; gap:18px; margin-top:28px }
+.go-pay section { padding:clamp(18px,4vw,32px); background:white; border:1px solid var(--color-line); border-radius:24px }
+.go-options section { background:linear-gradient(150deg,var(--color-leaf-soft),white 70%) }
+.go-options section + section { background:linear-gradient(150deg,var(--color-sun),white 70%) }
+.go-pay h2 { margin:12px 0; font-size:1.25rem }
+.go-pay strong { font:800 2rem var(--heading); color:var(--color-forest) }
+.go-pay section > button { display:flex; width:100%; gap:8px; align-items:center; justify-content:center; background:var(--color-leaf-deep); color:white; border-radius:16px; min-height:48px; font-weight:700 }
+.go-pay img { display:block; margin:0 auto; max-width:100% }
+.go-pay a { color:var(--color-leaf-deep); text-decoration:underline }
+.go-pay a.button { color:white }
+@media(min-width:660px){.go-options { grid-template-columns:1fr 1fr }}
+@media(prefers-reduced-motion:no-preference){.go-pay section {animation:pay-in .32s var(--ease-out) backwards}.go-pay section+section{animation-delay:.08s}.go-pay button:hover{transform:translateY(-2px)} }
+@keyframes pay-in {from{opacity:0;transform:translateY(8px)}}

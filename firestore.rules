@@ -5,11 +5,16 @@ service cloud.firestore {
   function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
   function active() { return request.auth != null && profile().locked == false; }
   function admin() { return active() && profile().role == 'admin'; }
-  function paid() { return active() && profile().plan in ['premium_trip','premium_year'] && profile().premiumExpireAt > request.time; }
+  function entitled(u) {
+    return u.locked == false && u.premiumExpireAt is timestamp && u.premiumExpireAt > request.time
+      && ((u.plan in ['premium_week','premium_month'] && u.get('premiumStatus','') == 'active')
+        || (u.plan in ['premium_trip','premium_year'] && u.get('premiumStatus','active') == 'active'));
+  }
+  function paid() { return request.auth != null && entitled(profile()); }
   match /users/{uid} {
    allow read: if self(uid) || admin();
    allow create: if self(uid) && request.resource.data.keys().hasOnly(['uid','email','displayName','avatar','role','plan','premiumExpireAt','locked','visitedPlaces','badges','savedItineraries']) && request.resource.data.uid == uid && request.resource.data.email == request.auth.token.email && request.resource.data.role == 'user' && request.resource.data.plan == 'free' && request.resource.data.premiumExpireAt == null && request.resource.data.locked == false && request.resource.data.visitedPlaces == [] && request.resource.data.badges == [] && request.resource.data.savedItineraries == [];
-   allow update: if admin() || (self(uid) && active() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','avatar','savedItineraries']));
+   allow update: if (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['locked','role','visitedPlaces','badges','displayName','avatar','savedItineraries'])) || (self(uid) && active() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName','avatar','savedItineraries']));
   }
   match /{catalog}/{id} {
    allow read: if catalog in ['places','eateries','alerts','siteConfig','itineraries'];
@@ -47,7 +52,7 @@ service cloud.firestore {
     let v = get(/databases/$(database)/documents/vouchers/$(id)).data;
     let u = get(/databases/$(database)/documents/users/$(uid)).data;
     return voucherValid(v) && u.locked == false
-     && (v.premium == false || (v.premium == true && u.plan in ['premium_trip','premium_year'] && u.premiumExpireAt > request.time))
+     && (v.premium == false || (v.premium == true && entitled(u)))
      && request.resource.data.keys().hasOnly(['voucher','uid','createdAt'])
      && request.resource.data.voucher == id && request.resource.data.uid == uid && request.resource.data.createdAt == request.time
      && getAfter(/databases/$(database)/documents/vouchers/$(id)).data.quantity == v.quantity - 1;
@@ -198,8 +203,6 @@ service cloud.firestore {
   }
   match /premiumRequests/{id} {
    allow read: if self(id) || admin();
-   allow create, update: if self(id) && active() && request.resource.data.keys().hasOnly(['uid','plan','status','createdAt']) && self(request.resource.data.uid) && request.resource.data.plan in ['premium_trip','premium_year'] && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
-   allow update, delete: if admin();
   }
   match /redemptions/{id} {allow read,write: if admin();}
   match /voucherRedemptions/{id} {allow read,write: if admin();}

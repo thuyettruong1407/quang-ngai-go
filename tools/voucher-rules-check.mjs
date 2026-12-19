@@ -39,7 +39,9 @@ try {
   const [free, premium, admin, guest] = await Promise.all([client('voucher-free'), client('voucher-premium'), client('voucher-admin'), client('voucher-guest')])
   await updateDoc(doc(free.db, 'users', free.uid), { displayName: 'Free' })
   await seed(`users/${admin.uid}`, { uid: { stringValue: admin.uid }, role: { stringValue: 'admin' }, locked: { booleanValue: false } })
-  await updateDoc(doc(admin.db, 'users', premium.uid), { plan: 'premium_year', premiumExpireAt: Timestamp.fromMillis(Date.now() + 86400000) })
+  await denied(updateDoc(doc(admin.db, 'users', premium.uid), { plan: 'premium_week', premiumExpireAt: Timestamp.fromMillis(Date.now()+86400000) }))
+  const member = (ms,locked=false) => seed(`users/${premium.uid}`, {uid:{stringValue:premium.uid},role:{stringValue:'user'},locked:{booleanValue:locked},plan:{stringValue:'premium_week'},premiumStatus:{stringValue:'active'},premiumExpireAt:{timestampValue:new Date(ms).toISOString()}})
+  await member(Date.now()+86400000)
   const prefix = `voucher-check-${Date.now()}`
   for (const [suffix, isPremium, expires, visible, quantity] of [
     ['free', false, '2099-12-31', true, 5], ['premium', true, '2099-12-31', true, 5],
@@ -87,11 +89,11 @@ try {
   assert.equal(concurrent.filter(r => r.status === 'fulfilled').length, 1)
   assert.equal((await getDocFromServer(doc(admin.db, 'vouchers', id('concurrent')))).data().quantity, 0)
   console.log('PASS concurrent redemption cannot exceed remaining quantity')
-  await updateDoc(doc(admin.db, 'users', premium.uid), { premiumExpireAt: Timestamp.fromDate(new Date('2020-01-01T00:00:00Z')) })
+  await member(0)
   await denied(listing(premium, premiumQuery))
   await denied(getDocFromServer(doc(premium.db, 'vouchers', id('premium'))))
   await denied(redeem(admin, premium, id('premium')))
-  await updateDoc(doc(admin.db, 'users', premium.uid), { premiumExpireAt: Timestamp.fromMillis(Date.now() + 86400000), locked: true })
+  await member(Date.now()+86400000,true)
   await denied(listing(premium, premiumQuery))
   await denied(getDocFromServer(doc(premium.db, 'voucherCodes', id('free'))))
   console.log('PASS expired Premium and locked accounts cannot obtain Premium data/codes')

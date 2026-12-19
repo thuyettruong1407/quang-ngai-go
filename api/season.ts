@@ -1,3 +1,4 @@
+import { premiumAccess } from '../server/membership.ts'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { budgets, interests, type Interest } from '../src/data/itineraries.ts'
 
@@ -5,7 +6,11 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
   return season(req, res, process.env.GEMINI_API_KEY)
 }
 
-export async function season(
+export async function season(req: IncomingMessage, res: ServerResponse, key?: string) {
+  if (await premiumAccess(req)) return seasonResponse(req,res,key)
+  res.writeHead(403,{'Content-Type':'application/json','Cache-Control':'no-store'}).end('{}')
+}
+export async function seasonResponse(
   req: IncomingMessage & { body?: unknown },
   res: ServerResponse,
   key?: string,

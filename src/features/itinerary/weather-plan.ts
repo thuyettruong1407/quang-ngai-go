@@ -1,3 +1,4 @@
+import { auth } from '../../lib/firebase'
 import { displayDate, outlook, regions, type Daily } from '../../lib/planner-weather'
 import { refresh, slots, type Trip } from './model'
 import type { Preferences } from '../../lib/match-itinerary'
@@ -25,7 +26,7 @@ export async function makePlan(region:number, weather:Daily[], catalog:Place[], 
   let note = '', source:Trip['source']='groq'
   let answer:Answer
   try {
-    const res = await fetch('/api/planner',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(29000),body:JSON.stringify({region:regions[region].name,preference,days,catalog})})
+    const res = await fetch('/api/planner',{method:'POST',headers: { Authorization:`Bearer ${await auth?.currentUser?.getIdToken()}`, 'Content-Type':'application/json'},signal:AbortSignal.timeout(29000),body:JSON.stringify({region:regions[region].name,preference,days,catalog})})
     const data = await res.json()
     if (!res.ok) throw new Error(typeof data?.error==='string'?data.error:'Dịch vụ Groq không khả dụng.')
     answer=data

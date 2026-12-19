@@ -1,9 +1,11 @@
 import { defineConfig, loadEnv, type Connect } from 'vite'
 import { season } from './api/season.ts'
 import { planner } from './api/planner.ts'
+import payments from './api/payments.ts'
 import { serveFerry } from './server/ferry-handler.ts'
 import { navigation } from './server/navigation-handler.ts'
 function attach(server: { middlewares: Connect.Server }) {
+  server.middlewares.use('/api/payments', (req,res) => void payments(req,res))
   const maps = loadEnv(serverMode(), process.cwd(), ['MAPBOX_DIRECTIONS_TOKEN', 'VITE_MAPBOX_ACCESS_TOKEN'])
   server.middlewares.use('/api/navigation/route', (req, res) => void navigation(req, res, maps.MAPBOX_DIRECTIONS_TOKEN || maps.VITE_MAPBOX_ACCESS_TOKEN))
   const env = loadEnv(serverMode(), process.cwd(), 'GEMINI_')
@@ -26,7 +28,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 export default defineConfig({
-  envPrefix: ['VITE_FIREBASE_', 'VITE_CLOUDINARY_', 'VITE_BANK_', 'VITE_BASE'],
+  envPrefix: ['VITE_FIREBASE_', 'VITE_CLOUDINARY_', 'VITE_BASE'],
   define: {
     'import.meta.env.VITE_MAPBOX_ACCESS_TOKEN': JSON.stringify(publicMapToken()),
   },

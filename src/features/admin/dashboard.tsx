@@ -1,3 +1,5 @@
+import { PaymentsAdmin } from './payments'
+import { activePlan } from '../../lib/plan'
 import { useLocale } from '../../lib/locale'
 import { CheckInQueue, Redeem } from './operations'
 import { useEffect, useState } from 'react'
@@ -5,8 +7,6 @@ import {
   doc,
   deleteDoc,
   updateDoc,
-  runTransaction,
-  Timestamp,
 } from 'firebase/firestore'
 import { db } from '../../lib/firebase'
 import { useSession } from '../../lib/session'
@@ -17,6 +17,7 @@ import { FerryAdmin } from '../ferry/ferry-admin'
 import { AdsAdmin } from '../ads/AdsAdmin'
 import { BlogAdmin } from '../blog/BlogAdmin'
 import { Account } from '../auth/account'
+import { payment, vietnam } from '../../lib/payments'
 
 const tabs = [
   'Tổng quan',
@@ -29,6 +30,7 @@ const tabs = [
   'Quản lý Quảng cáo',
   'Duyệt Blog Du lịch',
   'Quản lý Lễ hội',
+  'Thanh toán & Premium',
 ]
 function Overview() {
   const { t } = useLocale()
@@ -52,7 +54,7 @@ function Overview() {
           [
             'Premium còn hạn',
             users.rows.filter(
-              (u) => u.plan !== 'free' && u.premiumExpireAt?.toMillis() > now,
+              (u) => activePlan(u,now),
             ).length,
           ],
             ['Điểm có audio', places.rows.filter((p) => p.audioUrl || p.audioUrlEn).length],
@@ -92,8 +94,12 @@ function Moderation() {
   const users = useRows('users'),
     reviews = useRows('reviews'),
     reports = useRows('reports'),
-    requests = useRows('premiumRequests'),
     [msg, status] = useState('')
+  const [now, clock] = useState(Date.now)
+  useEffect(() => {
+    const timer = window.setInterval(() => clock(Date.now()), 30000)
+    return () => window.clearInterval(timer)
+  }, [])
   const { profile } = useSession()
   async function act(fn: () => Promise<unknown>) {
     try {
@@ -103,65 +109,70 @@ function Moderation() {
       status((e as Error).message)
     }
   }
+  async function grantPremium(uid: string, email: string, planId: 'premium_week' | 'premium_month') {
+    const days = planId === 'premium_week' ? 7 : 30
+    const reason = prompt(`Cấp Premium ${days} ngày cho ${email}. Nhập lý do (ít nhất 5 ký tự):`)
+    if (!reason?.trim() || reason.trim().length < 5) {
+      status('Cần nhập lý do dài ít nhất 5 ký tự.')
+      return
+    }
+    try {
+      await payment('adjust', {
+        target: uid,
+        action: planId,
+        note: reason.trim(),
+        requestId: crypto.randomUUID(),
+      })
+      status(`Đã cấp thêm ${days} ngày cho ${email}.`)
+    } catch {
+      status('Không cấp được Premium. Hãy kiểm tra cấu hình backend và thử lại.')
+    }
+  }
   return (
     <div className="cloud-form">
       <p role="status">{t(msg)}</p>
-      <h3>{t("Yêu cầu kích hoạt")}</h3>
-      {requests.rows
-        .filter((r) => r.status === 'pending')
-        .map((r) => (
-          <p key={r.id}>
-            {r.uid} · {r.plan}{' '}
-            <button
-              onClick={() =>
-                act(() =>
-                  runTransaction(db!, async (t) => {
-                    const ref = doc(db!, 'premiumRequests', r.id),
-                      v = (await t.get(ref)).data()
-                    if (v?.status !== 'pending') throw Error('Đã xử lý.')
-                    t.update(doc(db!, 'users', r.id), {
-                      plan: v.plan,
-                      premiumExpireAt: Timestamp.fromMillis(
-                        Date.now() +
-                          (v.plan === 'premium_year' ? 365 : 7) * 86400000,
-                      ),
-                    })
-                    t.update(ref, { status: 'approved' })
-                  }),
-                )
-              }
-            >{t("Đã đối soát · Duyệt")}</button>
-          </p>
-        ))}
       <h3>{t("Tài khoản")}</h3>
       {users.rows.map((u) => (
         <div className="admin-row" key={u.id}>
-          {u.email} · {u.plan}{' '}
-          <select
-            aria-label={t("Đổi gói")}
-            value={u.plan}
-            onChange={(e) => {
-              const plan = e.target.value
-              void act(() =>
-                updateDoc(doc(db!, 'users', u.id), {
-                  plan,
-                  premiumExpireAt:
-                    plan === 'free'
-                      ? null
-                      : Timestamp.fromMillis(
-                          Date.now() +
-                            (plan === 'premium_year' ? 365 : 7) * 86400000,
-                        ),
-                }),
-              )
-            }}
-          >
-            {['free', 'premium_trip', 'premium_year'].map((p) => (
-              <option key={p}>{p}</option>
-            ))}
-          </select>
+          <span>
+            {u.email} · {u.plan}
+            {u.premiumExpireAt && ` · Hết hạn ${vietnam(u.premiumExpireAt.toMillis())}`}
+          </span>{' '}
           {u.id !== profile?.uid && (
             <>
+              <button
+                onClick={() => void grantPremium(u.id, u.email, 'premium_week')}
+                disabled={u.locked}
+              >
+                Cấp Premium 7 ngày
+              </button>
+              <button
+                onClick={() => void grantPremium(u.id, u.email, 'premium_month')}
+                disabled={u.locked}
+              >
+                Cấp Premium 30 ngày
+              </button>
+              <button
+                onClick={() => {
+                  const reason = prompt(`Xóa Premium của ${u.email}. Nhập lý do (ít nhất 5 ký tự):`)
+                  if (!reason?.trim() || reason.trim().length < 5) {
+                    status('Cần nhập lý do dài ít nhất 5 ký tự.')
+                    return
+                  }
+                  void payment('adjust', {
+                    target: u.id,
+                    action: 'revoke',
+                    note: reason.trim(),
+                    requestId: crypto.randomUUID(),
+                  }).then(
+                    () => status(`Đã xóa Premium của ${u.email}. Lịch sử thanh toán vẫn được giữ.`),
+                    () => status('Không xóa được Premium. Hãy kiểm tra cấu hình backend và thử lại.'),
+                  )
+                }}
+                disabled={u.locked || !activePlan(u, now)}
+              >
+                Xóa Premium
+              </button>
               <button
                 onClick={() =>
                   act(() =>
@@ -267,7 +278,7 @@ export default function Dashboard() {
             >{t("Đẩy dữ liệu mẫu lên Firebase")}</button>
             <p>{t(msg)}</p>
           </>
-        ) : tab === 9 ? <Editor table="festivals" /> : tab === 8 ? <BlogAdmin/> : tab === 7 ? <AdsAdmin/> : tab === 6 ? <FerryAdmin/> : tab === 5 ? (
+        ) : tab === 10 ? <PaymentsAdmin/> : tab === 9 ? <Editor table="festivals" /> : tab === 8 ? <BlogAdmin/> : tab === 7 ? <AdsAdmin/> : tab === 6 ? <FerryAdmin/> : tab === 5 ? (
           <Moderation />
         ) : tab === 3 ? (
           <>

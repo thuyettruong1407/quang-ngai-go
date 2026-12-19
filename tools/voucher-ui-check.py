@@ -15,6 +15,7 @@ def patch(path, fields, masks=()):
     suffix = '?' + '&'.join('updateMask.fieldPaths=' + key for key in masks) if masks else ''
     with urllib.request.urlopen(urllib.request.Request(api + '/' + path + suffix, headers=headers, method='PATCH', data=json.dumps({'fields': fields}).encode())) as response:
         return json.load(response)
+env.update(FIREBASE_PROJECT_ID='demo-quangngai', PAYMENT_LIVE_PROJECT='not-demo', PAYMENT_MODE='test', PAYMENT_ACCOUNT='000000', PAYMENT_BANK='TestBank', PAYMENT_HOLDER='Test', SEPAY_WEBHOOK_KEY='emulator-only-secret')
 server = subprocess.Popen(['node', str(root/'node_modules/vite/bin/vite.js'), '--host', '127.0.0.1', '--port', '4192', '--strictPort'], cwd=root, env=env, stdout=subprocess.DEVNULL)
 try:
     for _ in range(60):
@@ -73,6 +74,27 @@ try:
         for width in [360, 390, 768, 1280]:
             page.set_viewport_size({'width': width, 'height': 844})
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        page.goto(base + '/uu-dai/mua-goi')
+        buy = page.locator('.go-options button')
+        expect(buy).to_have_count(2)
+        for width in [320, 390, 768, 1440]:
+            page.set_viewport_size({'width':width,'height':844})
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        page.set_viewport_size({'width':390,'height':844})
+        buy.first.click()
+        expect(page.locator('.go-pay')).to_contain_text('Đang chờ thanh toán')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        from urllib.parse import parse_qs, urlparse
+        code = parse_qs(urlparse(page.url).query)['order'][0]
+        event = dict(id=time.time_ns() // 1000, gateway='TestBank', accountNumber='000000', code=code, content=code, transferAmount=39000, transferType='in', transactionDate=(datetime.now(timezone.utc)+timedelta(hours=7)).strftime('%Y-%m-%d %H:%M:%S'))
+        ack = page.request.post(base+'/api/payments?action=webhook', headers={'Authorization':'Apikey emulator-only-secret'}, data=event)
+        assert ack.ok and ack.json() == {'success':True}
+        expect(page.locator('.go-pay')).to_contain_text('Thanh toán thành công', timeout=12000)
+        page.goto(base+'/uu-dai')
+        expect(premium).to_be_visible()
+        soon = (datetime.now(timezone.utc)+timedelta(seconds=3)).isoformat()
+        patch('users/'+uid, {'premiumExpireAt':{'timestampValue':soon}}, ['premiumExpireAt'])
+        expect(premium).to_have_count(0,timeout=6000)
         assert not errors, errors
         browser.close()
         print('PASS mobile Free/Premium shelf, filters, QR, expired disabled, live downgrade closes QR, no horizontal overflow or JS errors')

@@ -1,7 +1,6 @@
 import { useLocale } from './lib/locale'
 import { lazy,Suspense } from 'react'
-import { db } from './lib/firebase'
-import { Transfer } from './features/offers/cloud-offers'
+import { Transfer } from './features/offers/checkout'
 import { Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/layout/app-shell'
 import { FoodPage, FoodDetailPage } from './pages/food'
@@ -13,7 +12,7 @@ import { MapPage } from './pages/map'
 import { MePage } from './pages/me'
 import { RecapPage } from './features/journal/recap'
 import { WeatherPage } from './pages/weather'
-import { OffersPage, CheckoutPage } from './features/offers/pages'
+import { OffersPage } from './features/offers/pages'
 import { NotFoundPage } from './pages/not-found'
 import { DestinationListPage, DestinationDetailPage } from './features/destinations/pages'
 import { OfflineHub } from './features/offline/OfflineHub'
@@ -41,7 +40,7 @@ export default function App() {
       <Route path="toi" element={<MePage />} />
       <Route path="toi/recap" element={<RecapPage />} />
       <Route path="uu-dai" element={<OffersPage />} />
-      <Route path="uu-dai/mua-goi" element={db?<Transfer/>:<CheckoutPage />} />
+      <Route path="uu-dai/mua-goi" element={<Transfer/>} />
       <Route path="*" element={<NotFoundPage />} />
     </Route>
   </Routes>
