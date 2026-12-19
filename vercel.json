@@ -4,6 +4,11 @@
     { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
   ],
   "crons": [{ "path": "/api/ferry-schedule?refresh=1", "schedule": "30 22 * * *" }],
-  "functions": { "api/ferry-schedule.js": { "maxDuration": 45 } },
+  "functions": {
+    "api/ferry-schedule.js": { "maxDuration": 45 },
+    "api/payments.js": { "maxDuration": 30 },
+    "api/planner.js": { "maxDuration": 30 },
+    "api/season.js": { "maxDuration": 45 }
+  },
   "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
 }
