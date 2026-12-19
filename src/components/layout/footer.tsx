@@ -41,7 +41,7 @@ export function Footer({ apkUrl }: FooterProps) {
           <Link to="/phap-ly#bao-mat">{vi ? 'Chính sách bảo mật' : 'Privacy policy'}</Link>
         </nav>
       </div>
-      <div className="site-footer-bottom">© 2026 QUẢNG NGÃI GO. All Rights Reserved.</div>
+      <div className="site-footer-bottom">Bản quyền© 2026 QUẢNG NGÃI GO. Bảo lưu mọi quyền.</div>
     </div>
   </footer>
 }

@@ -1,7 +1,7 @@
 import { useLocale } from '../../lib/locale'
 import { Account } from '../../features/auth/account'
 import { useSession } from '../../lib/session'
-import { Search, Crown, UserRound, Settings } from 'lucide-react'
+import { Crown, UserRound, Settings } from 'lucide-react'
 import logo from '../../assets/brand/logo.png'
 import { Link, NavLink } from 'react-router-dom'
 import { NAV_ITEMS } from '../../lib/nav'
@@ -22,6 +22,5 @@ export function Header() {
     <LanguageSwitch />
     <div className="nav-toolbar"><Link className="cloud-action premium-nav" to="/uu-dai"><Crown size={17} aria-hidden="true"/><span>Premium</span></Link>
       <span className="account-trigger"><UserRound size={18} aria-hidden="true"/><Account/></span>{profile?.role==='admin'&&!profile.locked&&<Link className="cloud-action admin-link" to="/admin"><Settings size={18} aria-hidden="true"/><span>{t("Quản trị")}</span></Link>}</div>
-    <Link className="nav-search" to="/#home-search" aria-label={t("Tìm kiếm")}><Search size={19} strokeWidth={1.5} /></Link>
   </header>
 }
