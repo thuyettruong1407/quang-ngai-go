@@ -178868,7 +178868,7 @@ const budgets = [
 	"Vừa phải",
 	"Rộng rãi"
 ];
-// api/season.ts
+// server/season-api.ts
 function handler(req, res) {
 	return season(req, res, process.env.GEMINI_API_KEY);
 }

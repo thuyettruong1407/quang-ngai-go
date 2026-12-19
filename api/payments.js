@@ -179054,7 +179054,7 @@ async function adjust(db, actor, data) {
 		});
 	});
 }
-// api/payments.ts
+// server/payment-api.ts
 async function json(req) {
 	if (req.method !== "POST" || req.headers["content-type"]?.split(";")[0] !== "application/json") throw new HttpError(400);
 	let raw = "";

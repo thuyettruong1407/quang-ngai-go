@@ -5,8 +5,8 @@ import { randomUUID } from 'node:crypto'
 import { Timestamp } from 'firebase-admin/firestore'
 import { database } from '../server/membership.ts'
 import { view } from '../server/payments.ts'
-import payments from '../api/payments.ts'
-import planner from '../api/planner.ts'
+import payments from '../server/payment-api.ts'
+import planner from '../server/planner-api.ts'
 
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8080')
 assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST,'127.0.0.1:9099')

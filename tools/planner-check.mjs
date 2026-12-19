@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'vite'
-import { plannerResponse as planner } from '../api/planner.ts'
+import { plannerResponse as planner } from '../server/planner-api.ts'
 
 const vite=await createServer({server:{middlewareMode:true},appType:'custom'})
 const original=globalThis.fetch

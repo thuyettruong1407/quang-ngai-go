@@ -1,7 +1,7 @@
 import { defineConfig, loadEnv, type Connect } from 'vite'
-import { season } from './api/season.ts'
-import { planner } from './api/planner.ts'
-import payments from './api/payments.ts'
+import { season } from './server/season-api.ts'
+import { planner } from './server/planner-api.ts'
+import payments from './server/payment-api.ts'
 import { serveFerry } from './server/ferry-handler.ts'
 import { navigation } from './server/navigation-handler.ts'
 function attach(server: { middlewares: Connect.Server }) {

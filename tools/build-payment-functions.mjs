@@ -6,9 +6,9 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'rolldown'
 
 const entries = [
-  ['payments', '../api/payments.ts'],
-  ['planner', '../api/planner.ts'],
-  ['season', '../api/season.ts'],
+  ['payments', '../server/payment-api.ts'],
+  ['planner', '../server/planner-api.ts'],
+  ['season', '../server/season-api.ts'],
 ]
 for (const [name, source] of entries) {
   const target = new URL(`../api/${name}.js`, import.meta.url)
