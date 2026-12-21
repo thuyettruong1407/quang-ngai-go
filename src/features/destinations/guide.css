@@ -41,6 +41,11 @@
 .scripts section { background:white; border-radius:var(--radius-lg); padding:var(--inset); }
 .scripts h2 { margin-top:0; }
 .scripts .guide-text { line-height:1.85; color:var(--color-ink); }
+.guide-sources { background:white; border-radius:var(--radius-lg); padding:var(--inset); }
+.guide-sources h2 { margin-top:0; }
+.guide-sources ul { margin:0; padding-left:20px; }
+.guide-sources li { margin:6px 0; }
+.guide-sources small { color:var(--color-muted); }
 .slideshow-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; }
 .slideshow-controls span { min-width:48px; text-align:center; font-variant-numeric:tabular-nums; }
 .guide .slideshow-controls button { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-width:44px; }

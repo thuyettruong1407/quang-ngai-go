@@ -5,10 +5,11 @@ import './base.css'
 import { gpsOptions } from './navigation/gps'
 import { point, type Point } from '../../lib/coordinates'
 import { vietnamArchipelagos } from '../../data/vietnamArchipelagos'
+import { installMarineLabels } from './marine-labels'
 
 export const origin: Point = [108.8045, 15.1205]
 export const lngLat = ([lat, lng]: Point): Point => [lng, lat]
-const styles = { flat: 'streets-v12', terrain: 'standard', traffic: 'streets-v12' } as const
+const styles = { flat: 'streets-v12', terrain: 'streets-v12', traffic: 'streets-v12' } as const
 export type Mode = keyof typeof styles
 type Status = 'loading' | 'ready' | 'token' | 'auth' | 'error'
 const token = import.meta.env.VITE_MAPBOX_ACCESS_TOKEN?.trim()
@@ -48,6 +49,7 @@ export function useMap() {
       instance = new mb.Map({ container: el, accessToken: token, center: origin, zoom: 12, style: { version: 8, sources: {}, layers: [] } })
     } catch { queueMicrotask(() => setStatus('error')); return }
     const frame = requestAnimationFrame(() => setMap(instance))
+    const disposeMarineLabels = installMarineLabels(instance)
     instance.on('error', ({ error }) => {
       const code = (error as Error & { status?: number }).status
       if (code === 401 || code === 403) setStatus('auth')
@@ -64,7 +66,7 @@ export function useMap() {
     instance.addControl(control, 'top-right')
     const observer = new ResizeObserver(() => instance.resize())
     observer.observe(el)
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); geo.current = null; instance.remove(); setMap(null) }
+    return () => { cancelAnimationFrame(frame); observer.disconnect(); geo.current = null; disposeMarineLabels(); instance.remove(); setMap(null) }
   }, [attempt])
 
   useEffect(() => {
@@ -89,7 +91,22 @@ export function useMap() {
       if (mode === 'terrain') {
         map.addSource('mapbox-dem', { type: 'raster-dem', url: 'mapbox://mapbox.mapbox-terrain-dem-v1', tileSize: 512, maxzoom: 14 })
         map.setTerrain({ source: 'mapbox-dem', exaggeration: 1.5 })
-        map.setConfigProperty('basemap', 'show3dObjects', true)
+        const layers = map.getStyle()?.layers ?? []
+        const buildings = layers.find(layer => layer.type === 'fill' && layer['source-layer'] === 'building')
+        if (buildings && 'source' in buildings) {
+          const firstLabel = layers.find(layer => layer.type === 'symbol' && layer.layout?.['text-field'])?.id
+          map.addLayer({
+            id: 'terrain-3d-buildings', type: 'fill-extrusion',
+            source: buildings.source, 'source-layer': 'building', minzoom: 15,
+            filter: ['==', ['get', 'extrude'], 'true'],
+            paint: {
+              'fill-extrusion-color': '#d8d2c8',
+              'fill-extrusion-height': ['coalesce', ['get', 'height'], 0],
+              'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0],
+              'fill-extrusion-opacity': 0.85,
+            },
+          }, firstLabel)
+        }
       } else {
         map.setTerrain(null)
         if (mode === 'traffic') {

@@ -88,6 +88,16 @@ function AudioGuide({place}:{place:Destination}) {
       {view === 'both' && tier === 'premium' && texts[code] && <button aria-pressed={voice === code} onClick={() => setVoice(code)}>{code === 'vi' ? 'Chọn giọng Việt' : 'Select English voice'}</button>}
       {texts[code] ? <p lang={code} className="guide-text">{texts[code]}</p> : <p role="status">{lang === 'vi' ? 'Chưa có bản chữ cho ngôn ngữ này.' : 'No transcript in this language yet.'}</p>}
     </section>)}</div>
+    {place.sources?.length ? <section className="guide-sources" aria-labelledby="guide-sources-title">
+      <h2 id="guide-sources-title">{t("Nguồn tham khảo")}</h2>
+      <ul>
+        {place.sources.map((source, index) => <li key={`${source.label}-${index}`}>
+          <strong>{source.kind === 'local' ? t("Địa phương") : t("Chính thức")}: </strong>
+          {source.url ? <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a> : source.label}
+          {source.note && <small> · {source.note}</small>}
+        </li>)}
+      </ul>
+    </section> : null}
   </section>
 }
 

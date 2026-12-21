@@ -42,7 +42,6 @@ const hiddenPlaceFields = new Set([
   'processed_at',
   'processing_started_at',
   'cues',
-  'sources',
   'slideshowEnabled',
   'slideshowImages',
 ])
@@ -57,6 +56,7 @@ const templates: Record<string, DocumentData> = {
     vi_text: destinations[0].transcript ?? '',
     en_text: '',
     formerNames: destinations[0].formerNames ?? [],
+    sources: [],
   },
   eateries: {
     ...partners[0],
@@ -101,6 +101,7 @@ const labels: Record<string, string> = {
   vi_text: 'Nội dung thuyết minh tiếng Việt',
   en_text: 'Nội dung thuyết minh tiếng Anh (tùy chọn)',
   formerNames: 'Tên địa danh cũ',
+  sources: 'Nguồn tham khảo',
   mountainPass: 'Đường đèo',
   title: 'Tiêu đề',
   body: 'Nội dung',
@@ -186,6 +187,54 @@ function Field({
       </label>
     )
   if (Array.isArray(v))
+    if (k === 'sources')
+      return (
+        <fieldset>
+          <legend>{t(title)}</legend>
+          {(v as Array<{ kind?: string; label?: string; url?: string; note?: string }>).map((source, i) => (
+            <fieldset key={i}>
+              <legend>{t("Nguồn {}", String(i + 1))}</legend>
+              <label>
+                {t("Loại nguồn")}
+                <select
+                  value={source.kind === 'local' ? 'local' : 'official'}
+                  onChange={(e) => change(v.map((item, j) => j === i ? { ...source, kind: e.target.value } : item))}
+                >
+                  <option value="official">{t("Chính thức")}</option>
+                  <option value="local">{t("Địa phương")}</option>
+                </select>
+              </label>
+              <label>
+                {t("Tên nguồn")}
+                <input
+                  value={String(source.label ?? '')}
+                  onChange={(e) => change(v.map((item, j) => j === i ? { ...source, label: e.target.value } : item))}
+                />
+              </label>
+              <label>
+                {t("Liên kết nguồn (HTTPS, tùy chọn)")}
+                <input
+                  type="url"
+                  value={String(source.url ?? '')}
+                  onChange={(e) => change(v.map((item, j) => j === i ? { ...source, url: e.target.value } : item))}
+                />
+              </label>
+              <label>
+                {t("Ghi chú nguồn (tùy chọn)")}
+                <textarea
+                  value={String(source.note ?? '')}
+                  onChange={(e) => change(v.map((item, j) => j === i ? { ...source, note: e.target.value } : item))}
+                />
+              </label>
+              <button type="button" onClick={() => change(v.filter((_, j) => j !== i))}>{t("Bỏ nguồn")}</button>
+            </fieldset>
+          ))}
+          <button type="button" onClick={() => change([...v, { kind: 'official', label: '', url: '', note: '' }])}>
+            {t("+ Thêm nguồn")}
+          </button>
+        </fieldset>
+      )
+    else
     return (
       <fieldset>
         <legend>{t(title)}</legend>
@@ -332,6 +381,16 @@ export function Editor({ table, initial }: { table: string; initial?:DocumentDat
         d.vi_text = String(d.vi_text ?? d.transcript ?? '').trim()
         d.en_text = String(d.en_text ?? d.transcriptEn ?? '').trim()
         if (!d.vi_text) throw Error('Cần nhập nội dung thuyết minh tiếng Việt.')
+        d.sources = (Array.isArray(d.sources) ? d.sources : []).map((source: DocumentData) => ({
+          kind: source.kind === 'local' ? 'local' : 'official',
+          label: String(source.label ?? '').trim(),
+          ...(String(source.url ?? '').trim() ? { url: String(source.url).trim() } : {}),
+          ...(String(source.note ?? '').trim() ? { note: String(source.note).trim() } : {}),
+        }))
+        if (d.sources.some((source: DocumentData) => !source.label))
+          throw Error('Mỗi nguồn cần có tên.')
+        if (d.sources.some((source: DocumentData) => source.url && !safeLink(source.url)))
+          throw Error('Liên kết nguồn phải dùng HTTPS.')
         const saved = rows.find((row) => row.id === d.id)
         const savedVi = String(saved?.vi_text ?? saved?.transcript ?? '').trim()
         const savedEn = String(saved?.en_text ?? saved?.transcriptEn ?? '').trim()
